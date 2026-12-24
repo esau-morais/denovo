@@ -16,6 +16,7 @@ Read [docs/STRUCTURE.md](docs/STRUCTURE.md) before you change code. [docs/SCREEN
 ## Work
 
 - Do not commit, push or deploy unless you are asked to.
+- Work that edits files or takes more than about 15 minutes goes to a new linked T3 thread. Use a subagent only for read-only lookups and reviews. Small fixes: do them yourself.
 - Before you hand work back, run `bun run verify`. After a change to a screen, also look at it with `bun scripts/shot.ts <address>`, which saves it at four widths in both languages.
 - Games change their ranks, roles and modes each season. Take them from the game's official site, not from memory.
 - When someone corrects you, turn it into a test or a lint rule in the same turn. Add a line here only if no check can catch it.

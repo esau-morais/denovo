@@ -14,6 +14,19 @@
   },
   "dismissed": {},
   "skills": {
+    "babysit-pr": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "installedAt": "2026-12-24T23:10:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/t3dotgg-tstack.txt",
+      "skillFolderHash": "0ca84e22a287f5e7e80800f45f1fbb1ae8621688",
+      "skillPath": "skills/babysit-pr/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/t3dotgg/tstack.git",
+      "updatedAt": "2026-12-24T23:10:00.000Z",
+      "changes": "Says that GitGuardian is the only check on this repo and that no review bot runs, and to attach evidence with `gh --attach`. Earlier versions of this skill asked for screenshots and videos too. The hash is of the original folder."
+    },
     "break-ui": {
       "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
       "installedAt": "2026-12-24T12:30:00.000Z",
@@ -26,6 +39,19 @@
       "sourceUrl": "https://github.com/emilkowalski/skills.git",
       "updatedAt": "2026-12-24T12:30:00.000Z"
     },
+    "code-review": {
+      "commit": "688f28b1fffc493a91d0d92f4a41ec1a8a853194",
+      "installedAt": "2026-12-24T23:10:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/mattpocock-skills.txt",
+      "skillFolderHash": "a9a6c457e738cf5761263878fb5a85c80b464b62",
+      "skillPath": "skills/engineering/code-review/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-12-24T23:10:00.000Z",
+      "changes": "Reads issues with `gh` instead of a tracker set up by another skill, and names the files that hold our standards. The hash is of the original folder."
+    },
     "dxe-interface-copy": {
       "commit": "df63af923b30a9d796c31fab8813c832f2a20665",
       "installedAt": "2026-12-24T12:30:00.000Z",
@@ -37,6 +63,19 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/kemiljk/skills.git",
       "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "file-pr": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "installedAt": "2026-12-24T23:10:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/t3dotgg-tstack.txt",
+      "skillFolderHash": "41776bef25932b4327776d5da94c0989f31dc63f",
+      "skillPath": "skills/file-pr/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/t3dotgg/tstack.git",
+      "updatedAt": "2026-12-24T23:10:00.000Z",
+      "changes": "Attaches pictures from `scripts/shot.ts` with `gh --attach`, and does not name the model or harness in the PR. The hash is of the original folder."
     },
     "find-references": {
       "commit": "301548b627b2415413756e85203f1cd1d47b77b4",
@@ -73,6 +112,18 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/ibelick/skills.git",
       "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "leaving-pr-comments": {
+      "commit": "b4260d887cf22bd26617cdf86847138577d46414",
+      "installedAt": "2026-12-24T23:10:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/t3dotgg-tstack.txt",
+      "skillFolderHash": "676a9387a6b4a9e0d3ac2ed0eca3e86fe97598c0",
+      "skillPath": "skills/leaving-pr-comments/SKILL.md",
+      "source": "t3dotgg/tstack",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/t3dotgg/tstack.git",
+      "updatedAt": "2026-12-24T23:10:00.000Z"
     },
     "no-comments": {
       "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
@@ -158,6 +209,31 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/caldoai/skills.git",
       "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "installedAt": "2026-12-21T23:09:45.190Z",
+      "license": "MIT",
+      "licenseFile": "licenses/vercel-labs-agent-skills.txt",
+      "skillFolderHash": "a77b7afc12ff3069c9742c7e821e03657c1ebd39",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills.git",
+      "updatedAt": "2026-12-21T23:09:45.190Z"
+    },
+    "verify-this": {
+      "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
+      "installedAt": "2026-12-24T23:10:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/cursor-plugins-cursor-team-kit.txt",
+      "skillFolderHash": "11c9aa1407bc647693437c510bcf5a508244c738",
+      "skillPath": "cursor-team-kit/skills/verify-this/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/cursor/plugins.git",
+      "updatedAt": "2026-12-24T23:10:00.000Z",
+      "changes": "Names the commands of this repo instead of `control-cli` and `control-ui`, which are not here, and keeps evidence out of `/tmp`. The hash is of the original folder."
     },
     "web-design-guidelines": {
       "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",

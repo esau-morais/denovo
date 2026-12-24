@@ -80,3 +80,18 @@ it('offers only languages that exist', () => {
   const nameOf = new Intl.DisplayNames('en', { type: 'language', fallback: 'none' })
   expect(Object.keys(LANGS).filter((l) => !/^[a-z]{2}$/.test(l) || !nameOf.of(l))).toEqual([])
 })
+
+it('ties both ends of every arrow in the drawings to a shape, so moving a box moves its arrows', () => {
+  type Shape = { id: string; type: string; boundElements?: { id: string }[] | null }
+  type Arrow = Shape & Record<'startBinding' | 'endBinding', { elementId: string } | null>
+  const loose: string[] = []
+  for (const f of files('docs/drawings/*.excalidraw')) {
+    const { elements } = JSON.parse(read(f)) as { elements: Arrow[] }
+    const holds = (arrow: string, shape?: string) =>
+      elements.some((e) => e.id === shape && e.boundElements?.some((b) => b.id === arrow))
+    for (const { id, type, startBinding, endBinding } of elements)
+      if (type === 'arrow' && !(holds(id, startBinding?.elementId) && holds(id, endBinding?.elementId)))
+        loose.push(`${f}: ${id}`)
+  }
+  expect(loose).toEqual([])
+})

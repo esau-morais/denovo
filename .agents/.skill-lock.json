@@ -25,7 +25,7 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/t3dotgg/tstack.git",
       "updatedAt": "2026-12-24T23:10:00.000Z",
-      "changes": "Says that this repo has no CI or review bots, and to attach evidence with `gh --attach`. Earlier versions of this skill asked for screenshots and videos too. The hash is of the original folder."
+      "changes": "Says that GitGuardian is the only check on this repo and that no review bot runs, and to attach evidence with `gh --attach`. Earlier versions of this skill asked for screenshots and videos too. The hash is of the original folder."
     },
     "break-ui": {
       "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",

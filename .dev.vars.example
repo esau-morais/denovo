@@ -1,0 +1,4 @@
+# For your computer only. Never use these on a live site.
+SESSION_SECRET=local
+# Signs you in as a test player at /?as=kai
+DEV_LOGIN=1

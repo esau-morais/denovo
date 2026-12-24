@@ -1,0 +1,10 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-5mpYkTIkFY6Dr2Nj2nR3UVuFw5xDGAscSw4HQzO8kQw=' 'sha256-4e6KtwFziFu8nbadX08aRAuI8fvG1Qpp3XUQK5sk7Mg=' 'sha256-p6BGiKb3TZtlY32ZaTSsdeyPHkcMZxtEcb1xEh4V+hI='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+/disc/*
+  Cache-Control: public, max-age=0, stale-while-revalidate=31536000
+/scene/*
+  Cache-Control: public, max-age=0, stale-while-revalidate=31536000
+/ranks/*
+  Cache-Control: public, max-age=0, stale-while-revalidate=31536000

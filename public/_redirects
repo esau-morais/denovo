@@ -1,0 +1,8 @@
+/queue /app 200
+/profile /app 200
+/ask/* /app 200
+/duo/* /app 200
+/share /app 200
+/share/* /app 200
+/review /app 200
+/i/* /invite 200

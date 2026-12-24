@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f1923" />
+    <link rel="icon" href="/icon.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="preload" href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      /* Each game has its own page colour and accent, read from its official site. The name and the disc stay yellow. They are here because the first paint needs them. */
+      :root, [data-game=valorant] { --bg: #0f1923; --title: #ece8e1; --text: #ece8e1; --soft: #b0b4b4; --fg: #ff4655; --on: #0f1923; --press: #ff6b77; --line: #7d8790; --hair: #39434d; --deep: #0a1118; --pop: #1a242e; --pop-ring: #46525d; }
+      [data-game=lol] { --bg: #010a13; --title: #f0e6d2; --text: #f0e6d2; --soft: #b5ad9b; --fg: #c8aa6e; --on: #0a1428; --press: #e0c78f; --line: #8a7345; --hair: #3c3a2c; --deep: #000509; --pop: #0a1428; --pop-ring: #5b4d30; }
+      [data-game=tft] { --bg: #181326; --title: #fffef9; --text: #f4f1f5; --soft: #bbb4c9; --fg: #ff6807; --on: #181326; --press: #ff8638; --line: #877da3; --hair: #443a5e; --deep: #110d1c; --pop: #231e30; --pop-ring: #54496f; }
+      [data-game=overwatch] { --bg: #0c1836; --title: #ffffff; --text: #eef2fa; --soft: #b3bed6; --fg: #ff7a2e; --on: #0c1836; --press: #ff9557; --line: #7f90b5; --hair: #34446b; --deep: #071026; --pop: #182848; --pop-ring: #475a85; }
+      html { scrollbar-gutter: stable; background: var(--bg); color-scheme: dark; }
+      html.intro { overflow: hidden; }
+      html.intro:not(.lit) { background: var(--deep); }
+      #splash { display: none; }
+      .intro #splash { display: block; position: fixed; inset: 0; z-index: 40; overflow: hidden; }
+      #splash i { position: absolute; inset: 0 -30vh; background: var(--deep); transform: skewX(-14deg); will-change: transform; }
+      #splash i::before { content: ''; position: absolute; inset: 0 auto 0 -5vw; width: 1.6vw; background: var(--fg); }
+      #splash b { position: absolute; inset: 0; margin: auto; width: calc(min(46vh, 62vw, 420px) * 0.9); aspect-ratio: 1; height: fit-content; border-radius: 50%; border: 2px solid rgb(247 198 0 / 0.16); border-top-color: #f7c600; animation: turn 0.9s linear infinite, show 0.3s 0.15s backwards; }
+      @keyframes turn { to { transform: rotate(1turn); } }
+      @keyframes show { from { opacity: 0; } }
+    </style>
+    <script>
+      try { document.documentElement.dataset.game = sessionStorage.game ?? JSON.parse(localStorage.getItem('prefs.2')).game } catch {}
+      document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'image', fetchPriority: 'high', href: `/scene/${document.documentElement.dataset.game ?? 'valorant'}${matchMedia('(min-width: 48rem)').matches ? '' : '-phone'}.webp` }))
+      try {
+        if (/^\/(pt)?$|^\/i\//.test(location.pathname) && !sessionStorage.intro && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro')
+      } catch {}
+      try {
+        const isHome = /^\/(pt)?$/.test(location.pathname)
+        const { of, src } = JSON.parse(sessionStorage.disc ?? '{}')
+        const lang = location.pathname === '/pt' ? 'pt' : [localStorage.lang, ...navigator.languages].find((l) => /^(en|pt)/i.test(l))
+        const still = isHome && !of?.includes('"?"') ? `/disc/${/^pt/i.test(lang) ? 'pt-BR' : 'en'}.webp` : src
+        if (still && !document.documentElement.classList.contains('intro')) discPicture = Object.assign(new Image(), { fetchPriority: 'high', src: still })
+      } catch {}
+    </script>
+    <title>denovo</title>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      /* Chrome drops the old page at the first paint of the new one, even when that paint is empty. So nothing is painted until the app and the account are here, for at most 1.5 s. The opening has its own first picture and does not wait. */
+      try {
+        const [at, title] = JSON.parse(sessionStorage.title)
+        if (at === location.pathname) document.title = title
+      } catch {}
+      firstMe = new Promise((ok) => { gotMe = ok })
+      /* Right after a release a file can still be missing, and the browser keeps that 404. So this asks past its memory until every file has arrived once. */
+      let again = async () => {
+        again = () => {}
+        try {
+          const tries = Number(sessionStorage.again ?? 0)
+          if (tries === 5) return
+          sessionStorage.again = tries + 1
+        } catch { return }
+        let missing = [...new Set([...document.querySelectorAll('[src], link')].map((e) => e.src || e.href))].filter(isOurs)
+        for (let i = 0; i < 150; i++) {
+          const arrived = await Promise.all(missing.map((file) => fetch(file, { cache: 'reload' }).then((r) => r.ok, () => false)))
+          missing = missing.filter((_, at) => !arrived[at])
+          if (!missing.length) break
+          await new Promise((ok) => setTimeout(ok, 2000))
+        }
+        location.reload()
+      }
+      const isOurs = (file) => file?.startsWith(`${location.origin}/assets/`)
+      addEventListener('error', ({ target }) => {
+        gotMe()
+        if (isOurs(target.src) || (target.rel === 'stylesheet' && isOurs(target.href))) again()
+      }, true)
+      setTimeout(gotMe, 5000)
+      {
+        const root = document.documentElement
+        const make = (tag, props) => Object.assign(document.createElement(tag), props)
+        const blocking = root.classList.contains('intro') ? '' : 'render'
+        const app = make('script', { type: 'module', blocking, src: [...document.querySelectorAll('script[src]')].at(-1).src, crossOrigin: '' })
+        const me = make('script', { type: 'module', blocking, textContent: "import me from '/api/me?from=' with { type: 'json' }; gotMe(me)" })
+        setTimeout(() => { me.remove(); app.remove() }, 1500)
+        document.head.append(app)
+        document.head.append(me)
+      }
+    </script>
+  </head>
+  <body>
+    <div id="splash" aria-hidden="true"><i></i><b></b></div>
+    <div id="root"></div>
+  </body>
+</html>

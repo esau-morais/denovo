@@ -1,0 +1,235 @@
+[test]
+root = "test"
+preload = ["./test/setup.ts"]
+
+[fmt]
+printWidth = 110
+semi = false
+singleQuote = true
+ignorePatterns = [
+  "*.md",
+  "*.html",
+  "/.agents/",
+  "/.claude/",
+  "/docs/",
+  "/notes/",
+  "/marketing/",
+  "/worker-configuration.d.ts",
+  "/src/routeTree.gen.ts",
+]
+
+[fmt.sortImports]
+newlinesBetween = false
+
+[[fmt.overrides]]
+files = ["*.css"]
+options = { singleQuote = false }
+
+[[fmt.overrides]]
+files = ["*.jsonc"]
+options = { trailingComma = "none" }
+
+[lint]
+maxWarnings = 0
+plugins = ["./lint/componentFile.ts"]
+ignorePatterns = [
+  "/.agents/",
+  "/.claude/",
+  "/docs/",
+  "/notes/",
+  "/marketing/",
+  "/worker-configuration.d.ts",
+  "/src/routeTree.gen.ts",
+]
+
+[lint.rules]
+"unicorn/filename-case" = ["error", { case = "camelCase" }]
+"no-restricted-syntax" = [
+  "error",
+  { selector = "JSXAttribute[name.name='className'] TemplateLiteral", message = "Build class names with cn, not with a template string." },
+  { selector = "Literal[value=/(^|[\\s:])(active|hover):-?scale-/]", message = "Buttons do not change size here." },
+  { selector = "TemplateElement[value.raw=/(^|[\\s:])(active|hover):-?scale-/]", message = "Buttons do not change size here." },
+  { selector = "JSXOpeningElement[name.name='Button']:has(JSXAttribute[name.name='type'][value.value='submit']):not(:has(JSXAttribute[name.name='disabled']))", message = "Turn it off while it sends, or a second press sends the form twice." },
+  { selector = "JSXElement[openingElement.name.name='svg']:not(:has(JSXIdentifier[name=/^(title|aria-label|aria-labelledby|aria-hidden)$/]))", message = "Give the svg a title, or hide it with aria-hidden." },
+  { selector = "JSXAttribute[name.name='role'][value.value=/^(article|banner|button|checkbox|contentinfo|form|heading|img|link|list|listitem|main|navigation|progressbar|radio|region|separator|table|textbox)$/]", message = "Use the HTML element that has this role." },
+]
+"no-empty" = ["error", { allowEmptyCatch = true }]
+"import/no-restricted-paths" = [
+  "error",
+  { zones = [
+    { target = "./src", from = "./worker", message = "The page calls the API. Put what both use in shared/." },
+    { target = "./worker", from = "./src", message = "Put what both use in shared/." },
+    { target = "./shared", from = ["./src", "./worker"], message = "shared/ may not depend on the page or the API." },
+  ] },
+]
+
+"jsx-a11y/label-has-associated-control" = [
+  "error",
+  { controlComponents = ["Checkbox", "DateInputSegment", "Radio"], depth = 25 },
+]
+"jsx-a11y/alt-text" = "error"
+"jsx-a11y/anchor-ambiguous-text" = "error"
+"jsx-a11y/anchor-has-content" = "error"
+"jsx-a11y/anchor-is-valid" = "error"
+"jsx-a11y/aria-activedescendant-has-tabindex" = "error"
+"jsx-a11y/aria-props" = "error"
+"jsx-a11y/aria-proptypes" = "error"
+"jsx-a11y/aria-role" = "error"
+"jsx-a11y/aria-unsupported-elements" = "error"
+"jsx-a11y/autocomplete-valid" = "error"
+"jsx-a11y/click-events-have-key-events" = "error"
+"jsx-a11y/heading-has-content" = "error"
+"jsx-a11y/html-has-lang" = "error"
+"jsx-a11y/iframe-has-title" = "error"
+"jsx-a11y/img-redundant-alt" = "error"
+"jsx-a11y/interactive-supports-focus" = "error"
+"jsx-a11y/lang" = "error"
+"jsx-a11y/media-has-caption" = "error"
+"jsx-a11y/mouse-events-have-key-events" = "error"
+"jsx-a11y/no-access-key" = "error"
+"jsx-a11y/no-aria-hidden-on-focusable" = "error"
+"jsx-a11y/no-autofocus" = ["error", { ignoreNonDOM = true }]
+"jsx-a11y/no-distracting-elements" = "error"
+"jsx-a11y/no-interactive-element-to-noninteractive-role" = "error"
+"jsx-a11y/no-noninteractive-element-to-interactive-role" = "error"
+"jsx-a11y/no-noninteractive-tabindex" = "error"
+"jsx-a11y/no-redundant-roles" = "error"
+"jsx-a11y/no-static-element-interactions" = "error"
+"jsx-a11y/role-has-required-aria-props" = "error"
+"jsx-a11y/role-supports-aria-props" = "error"
+"jsx-a11y/scope" = "error"
+"jsx-a11y/tabindex-no-positive" = "error"
+
+"react/exhaustive-effect-dependencies" = "error"
+"react/jsx-no-comment-textnodes" = "error"
+"react/jsx-no-duplicate-props" = "error"
+"react/jsx-no-script-url" = "error"
+"react/jsx-no-target-blank" = "error"
+"react/jsx-no-useless-fragment" = "error"
+"react/void-dom-elements-no-children" = "error"
+
+"@typescript-eslint/adjacent-overload-signatures" = "error"
+"@typescript-eslint/consistent-type-imports" = "error"
+"@typescript-eslint/no-invalid-void-type" = "error"
+"@typescript-eslint/no-useless-empty-export" = "error"
+"@typescript-eslint/prefer-function-type" = "error"
+"@typescript-eslint/prefer-literal-enum-member" = "error"
+
+"array-callback-return" = ["error", { checkForEach = true }]
+"default-case-last" = "error"
+"dot-notation" = "error"
+"eqeqeq" = ["error", "always", { null = "ignore" }]
+"func-style" = ["error", "declaration", { allowArrowFunctions = true }]
+"no-cond-assign" = ["error", "always"]
+"no-constructor-return" = "error"
+"no-eval" = "error"
+"no-extra-label" = "error"
+"no-inner-declarations" = "error"
+"no-labels" = ["error", { allowLoop = true }]
+"no-label-var" = "error"
+"no-lone-blocks" = "error"
+"no-proto" = "error"
+"no-return-assign" = "error"
+"no-self-compare" = "error"
+"no-sequences" = "error"
+"no-template-curly-in-string" = "error"
+"no-undef-init" = "error"
+"no-unneeded-ternary" = "error"
+"no-unreachable" = "error"
+"no-useless-constructor" = "error"
+"no-useless-rename" = "error"
+"prefer-arrow-callback" = "error"
+"prefer-exponentiation-operator" = "error"
+"prefer-numeric-literals" = "error"
+"prefer-regex-literals" = "error"
+"prefer-template" = "error"
+"radix" = "error"
+
+"oxc/approx-constant" = "error"
+"oxc/bad-min-max-func" = "error"
+"oxc/misrefactored-assign-op" = "error"
+"oxc/no-accumulating-spread" = "error"
+"oxc/no-const-enum" = "error"
+
+"unicorn/new-for-builtins" = "error"
+"unicorn/no-document-cookie" = "error"
+"unicorn/no-instanceof-array" = "error"
+"unicorn/no-static-only-class" = "error"
+"unicorn/no-thenable" = "error"
+"unicorn/no-useless-switch-case" = "error"
+"unicorn/prefer-array-flat" = "error"
+"unicorn/prefer-array-flat-map" = "error"
+"unicorn/prefer-array-index-of" = "error"
+"unicorn/prefer-date-now" = "error"
+"unicorn/prefer-dom-node-text-content" = "error"
+"unicorn/prefer-math-min-max" = "error"
+"unicorn/prefer-node-protocol" = "error"
+"unicorn/prefer-number-properties" = "error"
+
+[[lint.overrides]]
+files = ["src/**"]
+rules = { "react/forbid-elements" = [
+  "error",
+  { forbid = [
+    { element = "button", message = "use the one from @ui-sdk/react" },
+    { element = "input", message = "use the one from @ui-sdk/react" },
+    { element = "select", message = "use the one from @ui-sdk/react" },
+    { element = "textarea", message = "use the one from @ui-sdk/react" },
+    { element = "dialog", message = "use the one from @ui-sdk/react" },
+  ] },
+] }
+
+[[lint.overrides]]
+files = ["src/**"]
+excludeFiles = [
+  "src/account/AgeCheck.tsx",
+  "src/disc/Piece.tsx",
+  "src/home/Question.tsx",
+  "src/pages/Sheet.tsx",
+  "src/queue/QueueScreen.tsx",
+  "src/queue/useQueue.ts",
+  "src/search/useSearch.ts",
+  "src/stage/Behind.tsx",
+  "src/stage/Scene.tsx",
+  "src/stage/Stage.tsx",
+  "src/stage/show.ts",
+  "src/ui/Title.tsx",
+  "src/ui/useNow.ts",
+]
+[lint.overrides.rules]
+"no-restricted-imports" = [
+  "error",
+  { paths = [
+    { name = "react", importNames = ["useEffect", "useLayoutEffect"], allowTypeImports = true, message = "Compute it while rendering, do it in the event handler, or use TanStack Query." },
+  ] },
+]
+"no-restricted-properties" = [
+  "error",
+  { property = "useEffect", message = "Compute it while rendering, do it in the event handler, or use TanStack Query." },
+  { property = "useLayoutEffect", message = "Compute it while rendering, do it in the event handler, or use TanStack Query." },
+]
+
+[[lint.overrides]]
+files = ["worker/**"]
+rules = { "no-restricted-imports" = [
+  "error",
+  { paths = [
+    { name = "effect", message = "Import from effect/<module>. The root adds about 140 KB to the compressed worker." },
+  ] },
+] }
+
+[[lint.overrides]]
+files = ["src/**/*.tsx"]
+rules = { "unicorn/filename-case" = "off", "denovo/component-file" = "error" }
+
+[[lint.overrides]]
+files = ["src/routes/**", "src/main.tsx", "src/i18n/**"]
+rules = { "unicorn/filename-case" = "off", "denovo/component-file" = "off" }
+
+[[lint.overrides]]
+files = ["src/routes/**"]
+rules = { "react-hooks/rules-of-hooks" = "off" }
+
+[[lint.overrides]]
+files = ["test/**"]
+rules = { "@typescript-eslint/no-explicit-any" = "off" }

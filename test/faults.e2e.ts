@@ -1,0 +1,407 @@
+import { afterAll, beforeAll, beforeEach, expect, it } from 'bun:test'
+import { openPage, type Page, site } from '../scripts/browser.ts'
+import type { DuoView } from '../shared/protocol.ts'
+import en from '../src/i18n/en.ts'
+import legalPt from '../src/i18n/legal.pt-BR.ts'
+
+let page: Page
+beforeAll(async () => {
+  page = await openPage()
+  await page.resize(1440, 900)
+})
+afterAll(() => page.view.close())
+beforeEach(async () => {
+  await page.view.navigate(new URL('/privacy', site).href)
+  await page.see(`localStorage.setItem('lang', 'en') ?? true`)
+})
+
+type Answer = { status?: number; body?: unknown; ms?: number }
+const fake = (answers: Record<string, Answer>) => `(() => {
+  const answers = ${JSON.stringify(answers)}
+  const real = window.fetch
+  window.sent = []
+  window.fetch = async (url, init) => {
+    const what = (init?.method ?? 'GET') + ' ' + new URL(url, location.href).pathname
+    const known = answers[what]
+    if (!known) return real(url, init)
+    window.sent.push(what)
+    await new Promise((ok) => setTimeout(ok, known.ms ?? 0))
+    return Response.json(known.body ?? { ok: true }, { status: known.status ?? 200 })
+  }
+  return true
+})()`
+const answer = (answers: Record<string, Answer>) => page.see(fake(answers))
+
+async function openWith(address: string, answers: Record<string, Answer>) {
+  const { identifier } = await page.view.cdp<{ identifier: string }>(
+    'Page.addScriptToEvaluateOnNewDocument',
+    {
+      source: fake(answers),
+    },
+  )
+  await page.go(address, 'en')
+  await page.view.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier })
+}
+
+const says = (text: string) => `document.body.innerText.includes(${JSON.stringify(text)})`
+async function soon(what: string, expression: string) {
+  for (let i = 0; i < 100; i++) {
+    if (await page.see<boolean>(expression)) return
+    await Bun.sleep(50)
+  }
+  throw new Error(
+    `${what} did not appear in 5 seconds at ${page.view.url}: ${await page.see('document.body.innerText.slice(0, 400)')}`,
+  )
+}
+const shows = (text: string) => soon(`"${text}"`, says(text))
+const write = (selector: string, text: string) =>
+  page.see(`(() => {
+    document.querySelector(${JSON.stringify(selector)}).focus()
+    return document.execCommand('insertText', false, ${JSON.stringify(text)})
+  })()`)
+const heading = () => page.see<string>(`document.querySelector('h1').innerText.replace(/\\s+/g, ' ')`)
+const focused = () =>
+  page.see<string>(`document.activeElement.tagName + ' ' + document.activeElement.innerText`)
+const sent = (what: string) =>
+  page.see<number>(`window.sent.filter((x) => x === ${JSON.stringify(what)}).length`)
+const press = (selector: string) =>
+  page.see(
+    `(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.focus(); e.click(); return true })()`,
+  )
+async function loadAgain() {
+  await page.see(`window.dispatchEvent(new Event('visibilitychange'))`)
+  await soon('A new list', `window.sent.includes('GET /api/me')`)
+  await Bun.sleep(300)
+}
+
+const player = {
+  handle: 'kai',
+  held: '',
+  adult: true,
+  flags: [],
+  review: null,
+  asks: [],
+  searches: [],
+}
+const duo: DuoView = {
+  id: 'd1',
+  handle: 'nina',
+  hidden: false,
+  mine: null,
+  profile: null,
+  game: 'valorant',
+  server: 'br',
+  session: 2,
+  status: 'kept',
+  via: null,
+  next: null,
+}
+const INVITE = { handle: 'nina', game: 'valorant', server: 'br', trio: 0 }
+
+it('keeps the question how they played after a no, when the list of duos loads again', async () => {
+  await page.go('/duo/d2?data=demo', 'en')
+  await answer({
+    'POST /api/duos/d2/answer': {},
+    'GET /api/me': { body: { ...player, duos: [] } },
+  })
+  await page.click('no', 'en')
+  await page.click('noYes', 'en')
+  await shows(en.rate.why)
+  await loadAgain()
+  expect(await heading()).toBe(en.rate.h)
+})
+
+it('does not say that an invite expired when the server is down', async () => {
+  await openWith('/i/abc?data=empty', { 'GET /api/invite/abc': { status: 503, body: {} } })
+  await shows(en.retry)
+  expect(await page.see<boolean>(says(en.invBad))).toBe(false)
+})
+
+it('keeps the invite on the screen when accepting it fails', async () => {
+  await openWith('/i/abc?data=empty', {
+    'GET /api/invite/abc': { body: INVITE },
+    'POST /api/invite/abc/accept': { status: 503, body: {} },
+  })
+  await page.click('invGo', 'en')
+  await shows(en.retry)
+  expect(await heading()).toBe(en.invH('nina'))
+})
+
+it('accepts an invite once when it is pressed twice', async () => {
+  await openWith('/i/abc?data=empty', {
+    'GET /api/invite/abc': { body: INVITE },
+    'POST /api/invite/abc/accept': { ms: 500, status: 503, body: {} },
+  })
+  await press('main :is([role=checkbox], input[type=checkbox])')
+  await press('main .btn')
+  await Bun.sleep(100)
+  await press('main .btn')
+  await Bun.sleep(800)
+  expect(await sent('POST /api/invite/abc/accept')).toBe(1)
+})
+
+it('asks for the in-game name after the match, and sends it once when it is pressed twice', async () => {
+  await page.go('/duo/w7?data=worst', 'en')
+  await answer({ 'POST /api/duos/w7/name': { ms: 500 } })
+  await write('input[name=name]', 'Kai#BR1')
+  await press('main form [type=submit]')
+  await Bun.sleep(100)
+  await press('main form [type=submit]')
+  await Bun.sleep(800)
+  expect(await sent('POST /api/duos/w7/name')).toBe(1)
+})
+
+it('sends a report once when it is pressed twice', async () => {
+  await page.go('/duo/d2?data=demo', 'en')
+  await answer({ 'POST /api/duos/d2/report': { ms: 500 } })
+  await page.click('report', 'en')
+  await press('main [role=radio], main input[type=radio]')
+  await press('main form [type=submit]')
+  await Bun.sleep(100)
+  await press('main form [type=submit]')
+  await Bun.sleep(800)
+  expect(await sent('POST /api/duos/d2/report')).toBe(1)
+})
+
+it('says so when the account could not be deleted', async () => {
+  await page.go('/profile?data=empty', 'en')
+  await answer({ 'DELETE /api/me': { status: 503, body: {} } })
+  await page.click('del', 'en')
+  await page.click(en.search.end, 'en')
+  await shows(en.retry)
+})
+
+it('deletes a search in the list on the home page, and says so when that fails', async () => {
+  const left = { ...player, duos: [], searches: [{ game: 'lol', until: Date.now() + 1e9 }] }
+  await page.go('/?data=demo', 'en')
+  await answer({ 'DELETE /api/search/valorant': { status: 503, body: {} } })
+  const bin = '[aria-label="Delete: Valorant"]'
+  const drop = async () => {
+    await soon('The bin', `!!document.querySelector('${bin}:not([data-disabled])')`)
+    await press(bin)
+    await soon('The dialog', `!!document.querySelector('[role=alertdialog] .go')`)
+    await press('[role=alertdialog] .go')
+  }
+  await drop()
+  await shows(en.retry)
+  await answer({ 'DELETE /api/search/valorant': {}, 'GET /api/me': { body: left } })
+  await drop()
+  await soon('One row', `!document.querySelector('${bin}')`)
+  await soon('The other row', `!!document.querySelector('[aria-label="Delete: League of Legends"]')`)
+  expect(await sent('DELETE /api/search/valorant')).toBe(1)
+  await soon('The focus', `document.activeElement.id === 'plans'`)
+})
+
+it('sees without a reload that notifications are allowed again', async () => {
+  /** Chrome without a window always calls the permission denied, but it does send the event for a change. */
+  const set = async (setting: string, permission: string) => {
+    await page.see(
+      `!!Object.defineProperty(Notification, 'permission', { configurable: true, get: () => '${permission}' })`,
+    )
+    await page.view.cdp('Browser.setPermission', {
+      permission: { name: 'notifications' },
+      setting,
+      origin: site.origin,
+    })
+  }
+  try {
+    await page.go('/profile?data=demo', 'en')
+    await set('denied', 'denied')
+    await shows(en.profile.blocked.address)
+    await set('prompt', 'default')
+    await shows(en.profile.turnOn)
+    await set('granted', 'granted')
+    await shows(en.profile.on)
+  } finally {
+    await page.view.cdp('Browser.resetPermissions', {})
+  }
+})
+
+it('says so when signing out fails', async () => {
+  await page.go('/profile?data=empty', 'en')
+  await answer({ 'POST /api/logout': { status: 503, body: {} } })
+  await page.click('signOut', 'en')
+  await shows(en.retry)
+})
+
+it('gives the focus to the new plan when the time that was pressed is gone', async () => {
+  await page.go('/duo/d1?data=demo', 'en')
+  const next = { at: Date.now() + 26 * 3_600_000, mine: true, ok: false }
+  await answer({
+    'POST /api/duos/d1/next': {},
+    'GET /api/me': { body: { ...player, duos: [{ ...duo, next }] } },
+  })
+  await press('main .btn.line')
+  await shows('Waiting for them.')
+  await Bun.sleep(100)
+  expect(await focused()).toStartWith('P You suggested')
+})
+
+it('gives the focus to the answer when a message was sent', async () => {
+  await page.go('/contact', 'en')
+  await answer({ 'POST /api/contact': {} })
+  await write('textarea[name=body]', 'Hello')
+  await press('main form [type=submit]')
+  await shows(en.contactOk)
+  await Bun.sleep(100)
+  expect(await focused()).toBe(`P ${en.contactOk}`)
+})
+
+it('keeps the focus on the button when a message was not sent, and sends once for two presses of Enter', async () => {
+  await page.go('/contact', 'en')
+  await answer({ 'POST /api/contact': { ms: 300, status: 503, body: {} } })
+  await write('textarea[name=body]', 'Hello')
+  await press('main form [type=submit]')
+  await shows(en.retry)
+  await Bun.sleep(100)
+  expect(await focused()).toBe(`BUTTON ${en.contactSend}`)
+  await write('input[name=reply]', 'kai')
+  await page.view.press('Enter')
+  await Bun.sleep(100)
+  await page.view.press('Enter')
+  await Bun.sleep(600)
+  expect(await sent('POST /api/contact')).toBe(2)
+})
+
+it('goes to the new duo when someone opens the link', async () => {
+  await openWith('/share?data=empty', { 'POST /api/invite': { body: { code: 'abc' } } })
+  await shows('/i/abc')
+  await answer({
+    'GET /api/me': { body: { ...player, duos: [{ ...duo, id: 'new', status: 'playing' }] } },
+  })
+  await loadAgain()
+  await soon('The duo', `location.pathname === '/duo/new'`)
+})
+
+it('draws the disc again after the browser took its graphics away', async () => {
+  const brightness = () =>
+    page.see<number>(`(() => {
+      const small = Object.assign(document.createElement('canvas'), { width: 40, height: 40 }).getContext('2d')
+      small.drawImage(document.querySelector('canvas'), 0, 0, 40, 40)
+      const dots = small.getImageData(0, 0, 40, 40).data
+      return dots.reduce((sum, n, i) => (i % 4 ? sum : sum + n), 0) / 1600
+    })()`)
+  await page.see('delete sessionStorage.disc')
+  await page.go('/duo/d1?data=demo', 'en')
+  await soon('The kept picture of the disc', '!!sessionStorage.disc')
+  const before = await brightness()
+  await page.see(`(() => {
+    window.gl = document.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context')
+    gl.loseContext()
+    return true
+  })()`)
+  const picture = `document.querySelector('.piece img[data-ready]')`
+  await soon('The picture of the disc', `!!${picture}`)
+  await page.see('gl.restoreContext() ?? true')
+  await soon('The disc', `!${picture}`)
+  await Bun.sleep(1500)
+  expect(Math.abs((await brightness()) - before)).toBeLessThan(3)
+})
+
+it('keeps a player signed in when the first requests for the account fail', async () => {
+  await page.signIn('shot')
+  const urls = ['*/api/me?from=*']
+  await page.view.cdp('Network.enable')
+  await page.view.cdp('Network.setBlockedURLs', { urls })
+  await page.go('/', 'en')
+  expect(await page.see<boolean>(says(en.login))).toBe(false)
+  await shows('shot')
+  await page.view.cdp('Network.setBlockedURLs', { urls: [] })
+})
+
+const inLanguage = (path: string, lang: string) =>
+  soon(`${path} in ${lang}`, `location.pathname + document.documentElement?.lang === '${path}${lang}'`)
+const saveLang = (lang: string | null) =>
+  page.see(`(${lang ? `localStorage.setItem('lang', '${lang}')` : `localStorage.removeItem('lang')`}, true)`)
+const click = (what: string) =>
+  soon(what, `(e => !!e && (e.click(), true))(document.querySelector('${what}'))`)
+const pick = (lang: string) => click(`[role=radio][lang="${lang}"]`)
+const follow = (path: string) => click(`a[href="${path}"]`)
+async function reload() {
+  await page.view.cdp('Page.reload', {})
+  await Bun.sleep(300)
+}
+
+it('stays in Portuguese after someone came in through /pt with a browser in English', async () => {
+  await saveLang(null)
+  await page.go('/pt', 'en')
+  await follow('/pt/privacy')
+  await inLanguage('/pt/privacy', 'pt-BR')
+  await shows(legalPt.privacy[1][0][0])
+  await reload()
+  await inLanguage('/pt/privacy', 'pt-BR')
+  await shows(legalPt.privacy[1][0][0])
+  await page.go('/queue?data=empty', 'en')
+  await inLanguage('/queue', 'pt-BR')
+})
+
+it('reads the language of a public page from its address, and keeps the one you picked', async () => {
+  await page.go('/pt/terms', 'en')
+  await inLanguage('/pt/terms', 'pt-BR')
+  expect(await page.see<string>('localStorage.lang')).toBe('en')
+  await page.go('/', 'pt-BR')
+  await inLanguage('/', 'en')
+  await saveLang('pt-BR')
+  await page.go('/terms', 'en')
+  await inLanguage('/terms', 'en')
+  await page.go('/?utm_source=x#start', 'en')
+  await inLanguage('/pt', 'pt-BR')
+  expect(await page.see<string>('location.search + location.hash')).toBe('?utm_source=x#start')
+  await saveLang(null)
+  await page.go('/', 'pt-BR')
+  await inLanguage('/pt', 'pt-BR')
+})
+
+it('opens the same public page in the other language and keeps what you chose', async () => {
+  await page.go('/?utm_source=x', 'en')
+  await page.click('League of Legends', 'en')
+  await page.see('(window.same = true)')
+  await pick('pt-BR')
+  await inLanguage('/pt', 'pt-BR')
+  expect(await page.see<string>('location.search + document.documentElement.dataset.game')).toBe(
+    '?utm_source=xlol',
+  )
+  await follow('/pt/contact')
+  await inLanguage('/pt/contact', 'pt-BR')
+  await soon('The form', `!!document.querySelector('form textarea[name=body]')`)
+  await write('[name=body]', 'half a message')
+  await pick('en')
+  await inLanguage('/contact', 'en')
+  await shows(en.contactH)
+  expect(await page.see<string>(`document.querySelector('[name=body]').value`)).toBe('half a message')
+  await page.see('history.back() ?? true')
+  await inLanguage('/pt', 'pt-BR')
+  await page.see('history.forward() ?? true')
+  await inLanguage('/contact', 'en')
+  await follow('/')
+  await inLanguage('/', 'en')
+  expect(await page.see<boolean>('window.same')).toBe(true)
+})
+
+it('changes only the text on an invite and on a screen for signed-in players', async () => {
+  for (const path of ['/i/nothing', '/profile']) {
+    await saveLang('en')
+    await page.go(`${path}?data=empty`, 'en')
+    await inLanguage(path, 'en')
+    await pick('pt-BR')
+    await inLanguage(path, 'pt-BR')
+    await reload()
+    await inLanguage(path, 'pt-BR')
+    await follow('/pt')
+    await inLanguage('/pt', 'pt-BR')
+  }
+})
+
+it('starts a new line with Shift and Enter, and searches with Enter alone', async () => {
+  await page.go('/queue?data=empty', 'en')
+  await answer({ 'PUT /api/search': { status: 503, body: {} } })
+  await write('#who', 'calm')
+  await page.view.press('Enter', { modifiers: ['Shift'] })
+  await page.view.type('plays smokes')
+  expect(await page.see<string>(`document.querySelector('#who').value`)).toBe('calm\nplays smokes')
+  expect(await sent('PUT /api/search')).toBe(0)
+  await page.view.press('Enter')
+  await shows(en.search.failed)
+  expect(await sent('PUT /api/search')).toBe(1)
+  expect(await page.see<string>(`document.querySelector('#who').value`)).toBe('calm\nplays smokes')
+})

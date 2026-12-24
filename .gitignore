@@ -1,0 +1,10 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+notes
+marketing
+.agents
+.claude
+AGENTS.local.md
+public/ranks

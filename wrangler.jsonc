@@ -1,0 +1,41 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "denovo",
+  "main": "worker/index.ts",
+  "routes": [{ "pattern": "denovo.lol", "custom_domain": true }],
+  "workers_dev": true,
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "dist",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/auth/*"]
+  },
+  "durable_objects": { "bindings": [{ "name": "QUEUE", "class_name": "QueueRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["QueueRoom"] }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "denovo",
+      "database_id": "cc83f76b-30a3-489b-af98-90886f8d9fcf",
+      "preview_database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ai": { "binding": "AI" },
+  "analytics_engine_datasets": [{ "binding": "COUNTS", "dataset": "denovo" }],
+  "ratelimits": [
+    { "name": "CONTACT_LIMIT", "namespace_id": "7301", "simple": { "limit": 3, "period": 60 } },
+    { "name": "STYLE_LIMIT", "namespace_id": "7302", "simple": { "limit": 15, "period": 60 } },
+    { "name": "ADDRESS_LIMIT", "namespace_id": "7303", "simple": { "limit": 300, "period": 60 } },
+    { "name": "PLAYER_LIMIT", "namespace_id": "7304", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "triggers": { "crons": ["17 7 * * *", "*/30 * * * *"] },
+  "observability": { "enabled": false },
+  "vars": {
+    "DISCORD_CLIENT_ID": "1585389857956429866",
+    "AI_MODEL": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+    "DONATE_URL": "https://ko-fi.com/3morais",
+    "OFFER_MS": "",
+    "SITE": "https://denovo.lol"
+  }
+}

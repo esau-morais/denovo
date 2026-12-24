@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798080656506,
+      "tag": "0006_search",
+      "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798116096656,
+      "tag": "0007_asks_turn",
+      "breakpoints": false
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798117159153,
+      "tag": "0008_week_and_filters",
+      "breakpoints": false
+    }
+  ]
+}

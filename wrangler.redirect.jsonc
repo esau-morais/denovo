@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "denovo-redirect",
+  "main": "worker/redirect.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "www.denovo.lol", "custom_domain": true },
+    { "pattern": "pt.denovo.lol", "custom_domain": true }
+  ],
+  "observability": { "enabled": false },
+  "vars": { "SITE": "https://denovo.lol" }
+}

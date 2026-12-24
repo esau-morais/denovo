@@ -1,0 +1,1 @@
+CREATE INDEX `asks_turn` ON `asks` (`turn`,`created_at`);

@@ -1,0 +1,410 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss" source("./");
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/archivo/wdth.css";
+@source "../index.html";
+
+@theme {
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --text-*: initial;
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.375rem;
+  --text-3xl: 1.5rem;
+  --text-4xl: 2.25rem;
+  --color-sun: #f7c600;
+  --color-ink: #16130a;
+  --color-accent: var(--fg);
+  --color-accent-foreground: var(--on);
+  --color-border: var(--pop-ring);
+}
+
+@utility row-hover {
+  &:has([aria-pressed="true"]) {
+    background: color-mix(in srgb, var(--fg) 15%, transparent);
+  }
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, var(--fg) 10%, transparent);
+    }
+  }
+}
+
+@utility page-sides {
+  padding-left: max(--spacing(5), env(safe-area-inset-left));
+  padding-right: max(--spacing(5), env(safe-area-inset-right));
+  @variant md {
+    padding-left: max(--spacing(10), env(safe-area-inset-left));
+    padding-right: max(--spacing(10), env(safe-area-inset-right));
+  }
+}
+
+html {
+  background: var(--bg);
+  --thumb: color-mix(in srgb, var(--fg) 70%, var(--bg));
+  scrollbar-color: var(--thumb) var(--bg);
+  accent-color: var(--fg);
+  caret-color: var(--fg);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+.stage {
+  position: relative;
+  overflow: clip;
+  color: var(--text);
+}
+.card {
+  --thumb: color-mix(in srgb, var(--fg) 75%, var(--pop));
+  background: var(--pop);
+  color: var(--text);
+  scrollbar-color: var(--thumb) transparent;
+  border: 0 solid var(--fg);
+  border-top-width: 4px;
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px var(--bg),
+    0 18px 40px -8px rgb(0 0 0 / 0.7);
+}
+.card[data-side="top"] {
+  border-width: 0 0 4px;
+}
+.deep {
+  background: var(--deep);
+}
+
+.paint,
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.paint > i,
+.scene > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0.001;
+  will-change: opacity;
+}
+.fades .paint > i,
+.fades .scene > div,
+.fades .halo {
+  transition: opacity 220ms ease-out;
+}
+.paint > i {
+  background: var(--bg);
+}
+.paint > [data-on],
+.scene > [data-on],
+.halo[data-on]:has(+ * > :is(canvas.opacity-100, img[data-ready])) {
+  opacity: 1;
+}
+.scene img {
+  position: absolute;
+  opacity: 0;
+  object-fit: cover;
+  transition: opacity 220ms ease-out;
+}
+.scene img[data-ready] {
+  opacity: 1;
+}
+.scene > div::after {
+  content: "";
+  position: absolute;
+}
+.scene > [data-game="overwatch"]::after {
+  display: none;
+}
+.halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -10;
+  width: 109%;
+  max-width: none;
+  translate: -50% -50%;
+  opacity: 0.001;
+  will-change: opacity;
+}
+@media (width >= 48rem) {
+  .scene img {
+    left: 50%;
+    width: 50%;
+    height: 100%;
+    object-position: left center;
+  }
+  .scene > [data-game="valorant"] img {
+    object-position: right center;
+  }
+  .scene > div::after {
+    inset: 0 auto 0 50%;
+    width: 9%;
+    background: linear-gradient(90deg, var(--bg), transparent);
+  }
+  .scene > [data-game="lol"]::after {
+    width: 24%;
+  }
+  .scene[data-centred] > div::after {
+    display: none;
+  }
+  .scene[data-centred] img {
+    --clear: 280px;
+    --fade: calc(100% - var(--clear));
+    mask-image: linear-gradient(
+      90deg,
+      transparent var(--clear),
+      rgb(0 0 0 / 0.04) calc(var(--clear) + var(--fade) * 0.15),
+      rgb(0 0 0 / 0.16) calc(var(--clear) + var(--fade) * 0.3),
+      rgb(0 0 0 / 0.5) calc(var(--clear) + var(--fade) * 0.6),
+      rgb(0 0 0 / 0.84) calc(var(--clear) + var(--fade) * 0.85),
+      #000
+    );
+  }
+  .scene[data-centred] img + img {
+    left: 0;
+    scale: -1 1;
+  }
+}
+@media (width < 48rem) {
+  .scene {
+    position: absolute;
+    bottom: auto;
+    height: calc(12px + min(56vw, 27dvh) * 1.02);
+  }
+  .scene img {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-position: center top;
+  }
+  .scene > div::after {
+    inset: auto 0 0;
+    height: 38%;
+    background: linear-gradient(transparent, var(--bg));
+  }
+  .scene > [data-game="lol"]::after {
+    height: 75%;
+  }
+}
+
+.wide {
+  color: var(--title);
+  font-stretch: 118%;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.soft {
+  color: var(--soft);
+}
+.brand {
+  color: var(--color-sun);
+}
+.slim {
+  color: var(--title);
+  font-stretch: 62%;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  word-spacing: 0.08em;
+  line-height: 0.9;
+}
+.frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 2px solid var(--line);
+  border-radius: inherit;
+  pointer-events: none;
+}
+.rise {
+  animation: rise 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (width >= 1400px) {
+  .aside {
+    animation: aside 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes aside {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+.intro .piece {
+  z-index: 50;
+}
+.intro .piece:not(:has(canvas.opacity-100)) img {
+  visibility: hidden;
+}
+.launch main > section:first-of-type {
+  animation: enter 900ms 120ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+@keyframes enter {
+  from {
+    transform: translateX(max(-56px, -4vw));
+  }
+}
+
+@media (min-width: 370px) {
+  .nb {
+    white-space: nowrap;
+  }
+}
+
+.btn {
+  display: inline-flex;
+  min-height: 56px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 26px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: var(--text-lg);
+  cursor: pointer;
+  background: var(--fg);
+  color: var(--on);
+}
+.btn.line {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+
+.btn,
+.go,
+.key {
+  transition:
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+}
+.go {
+  background: var(--fg);
+  color: var(--on);
+}
+.go[data-disabled] {
+  cursor: wait;
+}
+.key {
+  border: 2px solid var(--line);
+}
+@media (hover: hover) {
+  .btn:hover,
+  .go:hover {
+    background: var(--press);
+  }
+  .btn.line:hover,
+  .key:hover {
+    background: color-mix(in srgb, var(--fg) 14%, transparent);
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+.btn:active,
+.go:active {
+  background: var(--bg);
+  color: var(--fg);
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+.btn.line:active,
+.key[data-pressed],
+.key:active {
+  background: var(--fg);
+  border-color: var(--fg);
+  color: var(--on);
+}
+
+[data-slot="button"][data-pending] {
+  opacity: 0.7;
+  cursor: progress;
+  transition: opacity 120ms ease-out 150ms;
+}
+.key[data-open] {
+  background: var(--pop);
+  border-color: var(--pop);
+  color: var(--fg);
+}
+.key[data-disabled] {
+  opacity: 0.45;
+  cursor: default;
+}
+.btn[data-disabled] {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.link {
+  position: relative;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  padding: 10px 0;
+}
+.link::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8px;
+}
+@media (width < 48rem) {
+  .link.over {
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    padding: 10px 14px;
+    border-radius: 99px;
+    text-decoration: none;
+  }
+}
+@layer base {
+  :where(a, button, select, input, textarea):focus-visible {
+    outline: 3px solid var(--fg);
+    outline-offset: 3px;
+  }
+}
+
+@media (forced-colors: active) {
+  .key[data-pressed],
+  [role="radio"][data-checked] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .btn,
+  .go {
+    outline: 2px solid ButtonText;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-property: opacity, color, background-color !important;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes aside {
+    from {
+      opacity: 0;
+    }
+  }
+  .launch main > section:first-of-type {
+    animation: none;
+  }
+}

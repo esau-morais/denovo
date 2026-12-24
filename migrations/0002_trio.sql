@@ -1,0 +1,2 @@
+ALTER TABLE invites ADD COLUMN duo_id TEXT;
+ALTER TABLE duos ADD COLUMN via TEXT;

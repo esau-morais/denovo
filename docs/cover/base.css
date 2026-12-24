@@ -1,0 +1,6 @@
+@font-face { font-family: Archivo; src: url(archivo.woff2); font-weight: 100 900; font-stretch: 62% 125%; }
+* { margin: 0; box-sizing: border-box; }
+body { width: 1280px; height: 640px; overflow: hidden; position: relative; background: #0f1923; color: #ece8e1; font-family: Archivo; -webkit-font-smoothing: antialiased; }
+h1 { font-weight: 800; font-stretch: 118%; letter-spacing: -0.045em; line-height: 0.9; color: #f7c600; }
+p { font-weight: 700; font-stretch: 108%; letter-spacing: -0.02em; line-height: 1.14; }
+img { position: absolute; }

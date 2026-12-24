@@ -1,0 +1,176 @@
+{
+  "agents": {
+    "comment-sicko": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/cursor-plugins-pstack.txt",
+      "agentPath": "harness/pstack/claude-code/agents/comment-sicko.md",
+      "source": "cursor/plugins",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/cursor/plugins.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    }
+  },
+  "dismissed": {},
+  "skills": {
+    "break-ui": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/emilkowalski-skills.txt",
+      "skillFolderHash": "ca83e368b9f04d90409a3f01f341ffcd7f2f9a67",
+      "skillPath": "skills/break-ui/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "dxe-interface-copy": {
+      "commit": "df63af923b30a9d796c31fab8813c832f2a20665",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/kemiljk-skills.txt",
+      "skillFolderHash": "86ed7b5ef475ae1051f4188e5631823629117905",
+      "skillPath": "skills/dxe-interface-copy/SKILL.md",
+      "source": "kemiljk/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/kemiljk/skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "find-references": {
+      "commit": "301548b627b2415413756e85203f1cd1d47b77b4",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/ibelick-skills.txt",
+      "skillFolderHash": "96580df11e1ddf6641225205af708d360614da4b",
+      "skillPath": "skills/find-references/SKILL.md",
+      "source": "ibelick/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/ibelick/skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "fix-layout-shift": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/emilkowalski-skills.txt",
+      "skillFolderHash": "c05dd4f298924ca1adaf55cff05a0ff734942004",
+      "skillPath": "skills/fix-layout-shift/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "improve-ui": {
+      "commit": "301548b627b2415413756e85203f1cd1d47b77b4",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/ibelick-skills.txt",
+      "skillFolderHash": "dfe1caace864e8a5db1719c4440633cd7f2f7e83",
+      "skillPath": "skills/improve-ui/SKILL.md",
+      "source": "ibelick/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/ibelick/skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "no-comments": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/cursor-plugins-pstack.txt",
+      "skillFolderHash": "165b06ad43311429a06bcfacd77bbb86b7091e0f",
+      "skillPath": "harness/pstack/claude-code/skills/no-comments/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/cursor/plugins.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "prototype": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/emilkowalski-skills.txt",
+      "skillFolderHash": "d0d7034956a64ab5a737cc2318904cdaeb76e011",
+      "skillPath": "skills/prototype/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "review-animations": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/emilkowalski-skills.txt",
+      "skillFolderHash": "b9a496a83fd47d20e68f65106ab5fb890e1dab6c",
+      "skillPath": "skills/review-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "tdd": {
+      "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/mattpocock-skills.txt",
+      "skillFolderHash": "c1721392e602fd19c205036c1e79a375ffca7690",
+      "skillPath": "skills/engineering/tdd/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/mattpocock/skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "ui-research": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/emilkowalski-skills.txt",
+      "skillFolderHash": "5075f4e42a3326773d7c147ac0fb5092351c7f80",
+      "skillPath": "skills/ui-research/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "unslop": {
+      "commit": "6e5454d3122958dd6a90e7299668a37cf2440ec3",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/cursor-plugins-pstack.txt",
+      "skillFolderHash": "3319d5baa095167501a128703a008446dd099d0c",
+      "skillPath": "harness/pstack/claude-code/skills/unslop/SKILL.md",
+      "source": "cursor/plugins",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/cursor/plugins.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z",
+      "changes": "Removed `disable-model-invocation: true`, so agents can start it. The hash is of the original folder."
+    },
+    "untangle-codebase": {
+      "commit": "d5b68dace378219890d821adb3685538e2c69b04",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/caldoai-skills.txt",
+      "skillFolderHash": "bf2f9fc0f8dcd62103862d30260007dfecd7ea35",
+      "skillPath": "skills/untangle-codebase/SKILL.md",
+      "source": "caldoai/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/caldoai/skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "installedAt": "2026-12-24T12:30:00.000Z",
+      "license": "MIT",
+      "licenseFile": "licenses/vercel-labs-agent-skills.txt",
+      "skillFolderHash": "8ff770c9b25b9fdb5a97503fc98d86b723813031",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills.git",
+      "updatedAt": "2026-12-24T12:30:00.000Z"
+    }
+  },
+  "version": 3
+}

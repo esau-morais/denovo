@@ -4,7 +4,6 @@ dist
 .dev.vars
 notes
 marketing
-.agents
-.claude
+.claude/settings.local.json
 AGENTS.local.md
 public/ranks

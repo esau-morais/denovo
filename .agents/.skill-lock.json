@@ -210,6 +210,18 @@
       "sourceUrl": "https://github.com/caldoai/skills.git",
       "updatedAt": "2026-12-24T12:30:00.000Z"
     },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "installedAt": "2026-12-21T23:09:45.190Z",
+      "license": "MIT",
+      "licenseFile": "licenses/vercel-labs-agent-skills.txt",
+      "skillFolderHash": "a77b7afc12ff3069c9742c7e821e03657c1ebd39",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/vercel-labs/agent-skills.git",
+      "updatedAt": "2026-12-21T23:09:45.190Z"
+    },
     "verify-this": {
       "commit": "3f7f415a493a0d5d42c8a178469f0146e8e7f6a1",
       "installedAt": "2026-12-24T23:10:00.000Z",

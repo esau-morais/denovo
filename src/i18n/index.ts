@@ -42,11 +42,15 @@ function textIn(lang: UiLang, t: Messages) {
     new Intl.DateTimeFormat(locale, { ...day, hour: 'numeric', minute: '2-digit' })
       .format(ms)
       .replace(/\s(?=[AP]M$)/i, '\u00a0')
+  const dateInTitle = (options: Intl.DateTimeFormatOptions, ms: number) =>
+    new Intl.DateTimeFormat(locale, options).format(ms).replace(/[.,]/g, '').replace(/ de /g, ' ')
   return {
     lang,
     t,
     locale,
     day: (ms: number) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long' }).format(ms),
+    date: (ms: number) => dateInTitle({ weekday: 'short', day: 'numeric', month: 'short' }, ms),
+    hour: (ms: number) => time(ms, {}),
     when: (ms: number) => time(ms, { weekday: 'short', day: 'numeric', month: 'short' }),
     /** The weekday is enough for the next days, and keeps a row on one line. */
     soon: (ms: number) =>

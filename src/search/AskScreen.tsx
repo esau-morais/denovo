@@ -12,7 +12,6 @@ import { sentName, usePrefs } from '../player/prefs.ts'
 import { Warnings } from '../player/Warnings.tsx'
 import { useStage } from '../stage/show.ts'
 import { Button } from '../ui/Button.tsx'
-import { focusSoon } from '../ui/focusSoon.ts'
 import { PickTime } from '../ui/PickTime.tsx'
 import { Place } from '../ui/Place.tsx'
 import { Title } from '../ui/Title.tsx'
@@ -55,52 +54,28 @@ export function AskScreen({ ask }: { ask: Ask }) {
       </p>
       <Warnings other={other} />
       <AboutPlayer other={other} />
-      {moving ? (
-        <>
-          <h2 id="moving" tabIndex={-1} className="mt-7 text-xl font-bold outline-none">
-            {t.other}
-          </h2>
-          <PickTime
-            slots={[ask.at + DAY, ask.at + 2 * DAY]}
-            busy={busy}
-            pick={(at) => agree({ act: 'time', at })}
-            label={t.send_}
-          />
-          <Button
-            className="link mt-2 font-semibold"
-            onClick={() => {
-              setMoving(false)
-              focusSoon('move')
-            }}
-          >
-            {t.back_}
-          </Button>
-        </>
-      ) : (
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <Button className="btn" disabled={busy} onClick={() => agree({ act: 'yes' })}>
-            {t.search.yes}
-          </Button>
-          <Button
-            id="move"
-            className="btn line"
-            disabled={busy}
-            onClick={() => {
-              setMoving(true)
-              focusSoon('moving')
-            }}
-          >
-            {t.other}
-          </Button>
-          <Button
-            className="link font-semibold"
-            disabled={busy}
-            onClick={() => reply.mutateAsync({ act: 'no' })}
-          >
-            {t.no}
-          </Button>
-        </div>
-      )}
+      <div className="mt-8 flex flex-wrap items-center gap-4">
+        <Button className="btn" disabled={busy} onClick={() => agree({ act: 'yes' })}>
+          {t.search.yes}
+        </Button>
+        <Button className="btn line" disabled={busy} onClick={() => setMoving(true)}>
+          {t.other}
+        </Button>
+        <Button
+          className="link font-semibold"
+          disabled={busy}
+          onClick={() => reply.mutateAsync({ act: 'no' })}
+        >
+          {t.no}
+        </Button>
+      </div>
+      <PickTime
+        open={moving}
+        close={() => setMoving(false)}
+        from={ask.at + DAY}
+        label={t.send_}
+        send={(at) => agree({ act: 'time', at }).catch(() => {})}
+      />
       <p
         role="status"
         className={cn('mt-4 max-w-[44ch] text-sm leading-relaxed', error ? 'font-bold' : 'soft')}

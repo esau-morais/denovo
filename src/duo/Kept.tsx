@@ -1,91 +1,106 @@
-import { useNavigate } from '@tanstack/react-router'
 import { cn } from 'cn'
+import { useState } from 'react'
 import type { DuoView } from '../../shared/protocol.ts'
 import { useText } from '../i18n/index.ts'
 import { Button } from '../ui/Button.tsx'
 import { Confirm } from '../ui/Confirm.tsx'
 import { PickTime } from '../ui/PickTime.tsx'
 import { Status } from '../ui/Status.tsx'
+import { Title } from '../ui/Title.tsx'
 import { useNow } from '../ui/useNow.ts'
+import { sameTime } from '../ui/when.ts'
+import { Actions } from './Actions.tsx'
 import { AddToCalendar } from './AddToCalendar.tsx'
 import type { Send } from './DuoScreen.tsx'
-import { Reach } from './Reach.tsx'
-import { saveShareImage } from './shareImage.ts'
-import { isDue } from './status.ts'
+import { More } from './More.tsx'
+import { canReach, Reach } from './Reach.tsx'
+import { stepOf } from './status.ts'
 
-const DAY = 86_400_000
+type Props = { duo: DuoView; me: string; busy: boolean; send: Send; say: (note: string) => void }
 
-function sameTime(now: number, days: number) {
-  const at = new Date(now + days * DAY)
-  return at.setMinutes(at.getMinutes() < 30 ? 0 : 30, 0, 0)
-}
-
-type Props = { duo: DuoView; me: string; busy: boolean; send: Send }
-
-export function Kept({ duo, me, busy, send }: Props) {
-  const { t, when } = useText()
-  const navigate = useNavigate()
+export function Kept({ duo, me, busy, send, say }: Props) {
+  const { t, date, hour } = useText()
   const now = useNow(30_000)
-  const { next } = duo
-  const due = isDue(duo, now)
-
-  const plan = () => {
-    if (due) return t.now
-    if (!next) return t.pickNext
-    if (next.ok) return t.set(when(next.at))
-    return next.mine ? t.proposed(when(next.at)) : t.theirs(when(next.at))
+  const [first] = useState(() => sameTime(now, 1))
+  const [asked, setAsked] = useState<'time' | 'reveal' | null>(null)
+  const step = stepOf(duo, now)
+  const at = (step !== 'none' && duo.next?.at) || (first > now ? first : sameTime(now, 1))
+  const name = canReach(duo) ? duo.handle : null
+  const close = () => setAsked(null)
+  const another = () => setAsked('time')
+  const start = () => send('start')
+  const suggest = (at: number) => send('next', { at })
+  /** The server reads the same time again as a new suggestion, which would undo an agreed one. */
+  const suggestOther = (picked: number) => {
+    if (step === 'theirs' || picked !== duo.next?.at) suggest(picked)
   }
-  const start = (
-    <Button className={cn(due ? 'btn' : 'link font-semibold')} disabled={busy} onClick={() => send('start')}>
-      {t.start}
+  const main = {
+    none: { label: t.send_, act: () => suggest(at) },
+    theirs: { label: t.agree, act: () => suggest(at) },
+    due: { label: t.start, act: start },
+    mine: null,
+    set: null,
+  }[step]
+  const planned = step === 'set' || step === 'due'
+  const other = (
+    <Button className={cn('btn', (main || name) && 'line')} disabled={busy} onClick={another}>
+      {t.other}
     </Button>
   )
   return (
     <>
-      <Status className="mt-6 text-xl font-medium">{plan()}</Status>
-      <PickTime
-        slots={next ? [] : [1, 2, 7].map((days) => sameTime(now, days))}
-        busy={busy}
-        pick={(at) => send('next', { at })}
-        label={t.send_}
+      <Title className="mt-2 tabular-nums" size="min(clamp(40px, 5.4vw, 80px), 13cqw)">
+        <span className="block whitespace-nowrap first-letter:uppercase">
+          {step === 'due' ? t.now : date(at)}
+        </span>
+        <span className="block whitespace-nowrap">
+          {hour(at)}
+          {!planned && '?'}
+        </span>
+      </Title>
+      <Status className="mt-4 min-h-[2lh] max-w-[48ch] text-lg leading-snug break-words @[560px]:min-h-[1lh]">
+        {t.plan[step === 'due' ? 'set' : step](name)}
+      </Status>
+      <Actions
+        more={
+          <More
+            duo={duo}
+            me={me}
+            busy={busy}
+            another={planned ? another : undefined}
+            start={step === 'due' ? undefined : start}
+            reveal={duo.mine ? () => setAsked('reveal') : undefined}
+          />
+        }
       >
-        {due && start}
-        {next && !next.ok && !next.mine && (
-          <Button className="btn" disabled={busy} onClick={() => send('next', { at: next.at })}>
-            {t.agree}
+        {main && (
+          <Button className="btn" disabled={busy} onClick={main.act}>
+            {main.label}
           </Button>
         )}
-        {next?.ok && !due && <AddToCalendar duo={duo} at={next.at} className="btn" />}
-      </PickTime>
-      <div className="mt-6 flex flex-wrap items-center gap-x-6">
-        <Reach duo={duo} />
-        {!due && start}
-        <Button
-          className="link font-semibold"
-          onClick={() => navigate({ to: '/share/$duo', params: { duo: duo.id } })}
-        >
-          {t.bring}
-        </Button>
-        {duo.mine && (
-          <Confirm
-            className="link font-semibold"
-            disabled={busy}
-            ask={t.revealSure}
-            why={t.revealWhy(duo.handle)}
-            no={t.cancel}
-            yes={t.revealYes}
-            onYes={() => send('reveal')}
-          >
-            {t.reveal}
-          </Confirm>
-        )}
-        <Button
-          className="link font-semibold"
-          onClick={() => saveShareImage(me, duo.session + 1, t.shareLine)}
-        >
-          {t.share}
-        </Button>
-      </div>
+        {main && !planned && other}
+        {name && <Reach duo={duo} main={!main} say={say} />}
+        {step === 'mine' && other}
+        {step === 'set' && <AddToCalendar duo={duo} at={at} main={!name} />}
+      </Actions>
+      <PickTime
+        open={asked === 'time'}
+        close={close}
+        from={duo.next?.at}
+        label={t.send_}
+        send={suggestOther}
+      />
+      {duo.mine && (
+        <Confirm
+          open={asked === 'reveal'}
+          close={close}
+          ask={t.revealSure}
+          why={t.revealWhy(duo.handle)}
+          no={t.cancel}
+          yes={t.revealYes}
+          onYes={() => send('reveal')}
+        />
+      )}
     </>
   )
 }

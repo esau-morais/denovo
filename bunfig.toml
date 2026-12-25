@@ -50,6 +50,7 @@ ignorePatterns = [
   { selector = "Literal[value=/(^|[\\s:])(active|hover):-?scale-/]", message = "Buttons do not change size here." },
   { selector = "TemplateElement[value.raw=/(^|[\\s:])(active|hover):-?scale-/]", message = "Buttons do not change size here." },
   { selector = "JSXOpeningElement[name.name='Button']:has(JSXAttribute[name.name='type'][value.value='submit']):not(:has(JSXAttribute[name.name='disabled']))", message = "Turn it off while it sends, or a second press sends the form twice." },
+  { selector = "JSXAttribute[name.name='type'][value.value=/^(date|datetime-local|month|time|week)$/]", message = "The browser draws this one itself. Use PickTime, or DateInput from UI SDK." },
   { selector = "JSXElement[openingElement.name.name='svg']:not(:has(JSXIdentifier[name=/^(title|aria-label|aria-labelledby|aria-hidden)$/]))", message = "Give the svg a title, or hide it with aria-hidden." },
   { selector = "JSXAttribute[name.name='role'][value.value=/^(article|banner|button|checkbox|contentinfo|form|heading|img|link|list|listitem|main|navigation|progressbar|radio|region|separator|table|textbox)$/]", message = "Use the HTML element that has this role." },
 ]

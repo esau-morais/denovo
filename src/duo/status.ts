@@ -3,7 +3,15 @@ import type { Text } from '../i18n/index.ts'
 
 const EARLY = 30 * 60_000
 
-export const isDue = (d: DuoView, now = Date.now()) => Boolean(d.next?.ok && d.next.at - EARLY <= now)
+const isDue = (d: DuoView, now = Date.now()) => Boolean(d.next?.ok && d.next.at - EARLY <= now)
+
+type Step = 'none' | 'mine' | 'theirs' | 'set' | 'due'
+export function stepOf(d: DuoView, now: number): Step {
+  if (!d.next || (!d.next.ok && d.next.at <= now)) return 'none'
+  if (isDue(d, now)) return 'due'
+  if (d.next.ok) return 'set'
+  return d.next.mine ? 'mine' : 'theirs'
+}
 
 export const firstGame = (d: DuoView, now = Date.now()) =>
   d.status === 'playing' && d.next && d.next.at - EARLY > now ? d.next.at : null

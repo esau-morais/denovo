@@ -3,9 +3,9 @@ import { useText } from '../i18n/index.ts'
 import { Button } from './Button.tsx'
 import { ReserveSpace } from './ReserveSpace.tsx'
 
-type Props = { text: string; label: string; className?: string }
+type Props = { text: string; label: string; className: string }
 
-export function Copy({ text, label, className = 'link font-semibold' }: Props) {
+export function Copy({ text, label, className }: Props) {
   const { t } = useText()
   const [done, setDone] = useState(false)
   const copy = async () => {

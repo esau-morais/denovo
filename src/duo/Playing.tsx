@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import { type DuoView, UNNAMED } from '../../shared/protocol.ts'
 import { useText } from '../i18n/index.ts'
 import { Button } from '../ui/Button.tsx'
@@ -5,12 +6,12 @@ import { Confirm } from '../ui/Confirm.tsx'
 import { useNow } from '../ui/useNow.ts'
 import { AddToCalendar } from './AddToCalendar.tsx'
 import type { Send } from './DuoScreen.tsx'
-import { Reach } from './Reach.tsx'
+import { canReach, Reach } from './Reach.tsx'
 import { firstGame } from './status.ts'
 
-type Props = { duo: DuoView; busy: boolean; send: Send }
+type Props = { duo: DuoView; busy: boolean; send: Send; say: (note: string) => void }
 
-export function Playing({ duo, busy, send }: Props) {
+export function Playing({ duo, busy, send, say }: Props) {
   const { t, when } = useText()
   const { handle, hidden, mine } = duo
   const first = firstGame(duo, useNow(30_000))
@@ -26,17 +27,25 @@ export function Playing({ duo, busy, send }: Props) {
               : mine
                 ? t.stepWait(handle, mine)
                 : t.step1(handle)}
-          <Reach duo={duo} />
+          {canReach(duo) && (
+            <span className="mt-2 mb-3 flex">
+              <Reach duo={duo} main say={say} />
+            </span>
+          )}
         </li>
         <li className="pl-1 @max-[440px]:min-h-[3lh]">{t.step3}</li>
       </ol>
       {first !== null ? (
-        <AddToCalendar duo={duo} at={first} className="btn mt-7" />
+        <AddToCalendar duo={duo} at={first} className="mt-7" />
       ) : (
         <>
           <h2 className="wide mt-9 text-4xl">{t.ask}</h2>
           <div className="mt-4 flex flex-wrap items-center gap-4">
-            <Button className="btn" disabled={busy} onClick={() => send('answer', { again: true })}>
+            <Button
+              className={cn('btn', canReach(duo) && 'line')}
+              disabled={busy}
+              onClick={() => send('answer', { again: true })}
+            >
               {t.yes}
             </Button>
             <Confirm

@@ -3,6 +3,7 @@ import { expect, it } from 'bun:test'
 import { existsSync, globSync, readFileSync } from 'node:fs'
 import { env } from 'cloudflare:workers'
 import { pages } from '../scripts/pages.ts'
+import changelog, { dayName } from '../src/i18n/changelog.ts'
 import en from '../src/i18n/en.ts'
 import legal from '../src/i18n/legal.en.ts'
 import legalPt from '../src/i18n/legal.pt-BR.ts'
@@ -41,7 +42,7 @@ it('has a page for every address, because any other address answers 404', () => 
 it('gives every page in the sitemap its own title and its own address', () => {
   const heads = listed.map((url) => built[fileOf(url.slice(SITE.length))])
   expect(heads.map((html) => all(html, /rel="canonical" href="(.*?)"/g))).toEqual(listed.map((url) => [url]))
-  expect(listed).toHaveLength(8)
+  expect(listed).toHaveLength(10)
   expect(new Set(heads.flatMap(titleOf)).size).toBe(listed.length)
   expect(heads.filter((html) => html.includes('noindex'))).toEqual([])
 })
@@ -55,7 +56,7 @@ it('keeps private screens out of search, and lets search engines read that', () 
 })
 
 it('points the two languages of a page at each other', () => {
-  for (const page of ['', 'privacy', 'terms', 'contact']) {
+  for (const page of ['', 'privacy', 'terms', 'contact', 'changelog']) {
     const english = built[fileOf(`/${page}`)]
     const portuguese = built[fileOf(page ? `/pt/${page}` : '/pt')]
     const versions = [`en ${SITE}/${page}`, `pt ${SITE}/pt${page && `/${page}`}`, `x-default ${SITE}/${page}`]
@@ -115,15 +116,19 @@ it('gives people and agents that run no script the same text as the app', () => 
       .replace(/<[^>]+>/g, '')
       .replaceAll('&lt;', '<')
       .replaceAll('&amp;', '&')
+  const news = (lang: 'en' | 'pt-BR') =>
+    changelog.flatMap(({ date, title, text }) => (date ? [dayName(date, lang), title[lang], text[lang]] : []))
   const said = {
     'index.html': [en.h1, en.sub, ...en.faq.flat()],
     'pt.html': [pt.h1, pt.sub, ...pt.faq.flat()],
     'privacy.html': legal.privacy[1].flat(),
     'terms.html': legal.terms[1].flat(),
     'contact.html': [en.contactH, en.contactWhy],
+    'changelog.html': [en.changelog, ...news('en')],
     'pt/privacy.html': legalPt.privacy[1].flat(),
     'pt/terms.html': legalPt.terms[1].flat(),
     'pt/contact.html': [pt.contactH, pt.contactWhy],
+    'pt/changelog.html': [pt.changelog, ...news('pt-BR')],
   }
   for (const [file, texts] of Object.entries(said)) {
     const text = textOf(plainOf(file))

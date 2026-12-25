@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as StageRouteImport } from './routes/_stage'
+import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ReviewRouteImport } from './routes/review'
@@ -32,6 +33,11 @@ const SplatRoute = SplatRouteImport.update({
 } as any)
 const StageRoute = StageRouteImport.update({
   id: '/_stage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangelogRoute = ChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -102,6 +108,7 @@ const StagePlayerShareDuoRoute = StagePlayerShareDuoRouteImport.update({
 export interface FileRoutesByFullPath {
   '/$': typeof SplatRoute
   '/': typeof StageIndexRoute
+  '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
   '/review': typeof ReviewRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/$': typeof SplatRoute
+  '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
   '/review': typeof ReviewRoute
@@ -133,6 +141,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/$': typeof SplatRoute
   '/_stage': typeof StageRouteWithChildren
+  '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/privacy': typeof PrivacyRoute
   '/review': typeof ReviewRoute
@@ -152,6 +161,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/$'
     | '/'
+    | '/changelog'
     | '/contact'
     | '/privacy'
     | '/review'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/$'
+    | '/changelog'
     | '/contact'
     | '/privacy'
     | '/review'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/$'
     | '/_stage'
+    | '/changelog'
     | '/contact'
     | '/privacy'
     | '/review'
@@ -200,6 +212,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   SplatRoute: typeof SplatRoute
   StageRoute: typeof StageRouteWithChildren
+  ChangelogRoute: typeof ChangelogRoute
   ContactRoute: typeof ContactRoute
   PrivacyRoute: typeof PrivacyRoute
   ReviewRoute: typeof ReviewRoute
@@ -220,6 +233,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof StageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/changelog': {
+      id: '/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -355,6 +375,7 @@ const StageRouteWithChildren = StageRoute._addFileChildren(StageRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   SplatRoute: SplatRoute,
   StageRoute: StageRouteWithChildren,
+  ChangelogRoute: ChangelogRoute,
   ContactRoute: ContactRoute,
   PrivacyRoute: PrivacyRoute,
   ReviewRoute: ReviewRoute,

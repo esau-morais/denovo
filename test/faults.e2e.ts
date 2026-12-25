@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'bun:test'
 import { LANGS, openPage, type Page, site, SIZES } from '../scripts/browser.ts'
 import type { DuoView } from '../shared/protocol.ts'
+import changelog from '../src/i18n/changelog.ts'
 import en from '../src/i18n/en.ts'
 import legalPt from '../src/i18n/legal.pt-BR.ts'
 import pt from '../src/i18n/pt-BR.ts'
@@ -682,6 +683,21 @@ it('reads the language of a public page from its address, and keeps the one you 
   await saveLang(null)
   await page.go('/', 'pt-BR')
   await inLanguage('/pt', 'pt-BR')
+})
+
+it('opens the changelog from the footer, and a link to one entry at that entry', async () => {
+  const last = changelog.at(-1)!
+  await page.resize(390, 300)
+  await page.go(`/changelog#${last.id}`, 'en')
+  await soon(
+    'The entry in view',
+    `document.getElementById('${last.id}').getBoundingClientRect().top < innerHeight && scrollY > 0`,
+  )
+  await page.resize(1440, 900)
+  await page.go('/', 'en')
+  await follow('/changelog')
+  await inLanguage('/changelog', 'en')
+  await shows(last.text.en)
 })
 
 it('leads any wrong address home and says that the page does not exist', async () => {

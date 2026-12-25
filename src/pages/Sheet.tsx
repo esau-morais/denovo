@@ -5,7 +5,9 @@ import { Title } from '../ui/Title.tsx'
 
 export function Sheet({ title, children }: { title: string; children?: ReactNode }) {
   useLayoutEffect(() => {
-    scrollTo(0, 0)
+    const linked = document.getElementById(location.hash.slice(1))
+    if (linked) linked.scrollIntoView()
+    else scrollTo(0, 0)
   }, [])
   useEffect(() => {
     const was = document.title

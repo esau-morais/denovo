@@ -13,12 +13,12 @@ Files are grouped by what they are for, not by what kind of file they are. [SCRE
 | `search` | The sentence, its hours and filters, the people who fit, the people you hid, and the asks to play. |
 | `duo` | A duo: play, answer, rate, agree on the next time, report. |
 | `invite` | Making an invite link, and opening one. |
-| `pages` | The plain pages that load on their own: privacy, terms, contact and review. |
+| `pages` | The plain pages that load on their own: privacy, terms, contact, changelog and review. |
 | `account` | Your profile, who is signed in, sign-in, the age check and browser notifications. |
 | `player` | The choices a player makes, and how another player is described. |
 | `disc` | The 3D disc and the opening. |
 | `ui` | Small pieces that many screens use. |
-| `i18n` | All text. Two files per language: the app and the legal pages. |
+| `i18n` | All text. Two files per language: the app and the legal pages. `changelog.ts` has both languages. |
 | `lib` | The call to the worker, the query client, and `store`, a value that lives outside React. |
 
 `shared/` holds the rules and types that the page and the worker both use. `worker/` is the API. `bunfig.toml` holds the rules for lint and format, and `lint/` the one rule that Bun does not have.
@@ -30,7 +30,8 @@ Files are grouped by what they are for, not by what kind of file they are. [SCRE
 - **The address of the site.** `SITE` and `routes` in `wrangler.jsonc`. `wrangler.redirect.jsonc` has it too, for the second Worker that leads `www.` and `pt.` there.
 - **A new game, rank or server.** `shared/games.ts`. Its colours go in `index.html`, its pictures in `public/scene` and `public/ranks`, and its names in `src/i18n`.
 - **A colour.** `index.html`. The colours are there because the first paint needs them.
-- **A text or a language.** `src/i18n`. To add a language, copy `en.ts` and `legal.en.ts`, translate them, and add a line to `UI_LANGS` in `index.ts`. The type check fails on a missing entry, and `test/i18n.test.ts` on an ignored argument. For Russian, Polish or Arabic, pick the plural with `Intl.PluralRules`. Archivo has no Cyrillic, Arabic or Korean letters, so those need another font.
+- **A text or a language.** `src/i18n`. To add a language, copy `en.ts` and `legal.en.ts`, translate them and the entries in `changelog.ts`, and add a line to `UI_LANGS` in `index.ts`. The type check fails on a missing entry, and `test/i18n.test.ts` on an ignored argument. For Russian, Polish or Arabic, pick the plural with `Intl.PluralRules`. Archivo has no Cyrillic, Arabic or Korean letters, so those need another font.
+- **A change that players notice.** Add an entry to `src/i18n/changelog.ts` in the same pull request, with `date: null`. Set the date on the day you deploy. Until then the page leaves the entry out, and `bun run deploy` stops. Tests, tools and clean-up get no entry.
 - **A choice that the browser remembers.** `src/player/prefs.ts`.
 - **The Discord server.** `DISCORD_URL` in `src/home/discord.ts`. While it is empty, nobody sees the invite or the link in the footer. The same file remembers in the browser who closed or used the invite. When you fill it in, add the invite to the browser storage part of both privacy texts. A test fails without it.
 - **A reason to send someone back home.** `src/stage/problem.ts`, and its text in `src/i18n`.
@@ -46,7 +47,7 @@ Files are grouped by what they are for, not by what kind of file they are. [SCRE
 
 ## Things to know
 
-- Privacy, terms, contact and review cover the stage without removing it. `src/stage/Behind.tsx` keeps the disc, the live queue and the scroll place, so going back is instant.
+- Privacy, terms, contact, changelog and review cover the stage without removing it. `src/stage/Behind.tsx` keeps the disc, the live queue and the scroll place, so going back is instant.
 - The search page has one column in the middle and no disc. A screen asks for that with `centred` in `useStage`. From 1400 px the details of a player stand beside the column, and below that they replace it.
 - Controls come from [UI SDK](https://ui-sdk.dev/docs/react/llms.txt), which is still in beta.
 - The title and the text on the home page must take the same number of lines in every language, so switching language moves nothing.

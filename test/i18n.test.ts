@@ -1,6 +1,7 @@
 import { expect, it } from 'bun:test'
 import { GAMES } from '../shared/games.ts'
 import { DISCORD_URL } from '../src/home/discord.ts'
+import changelog, { dayName, type Entry, liveDays } from '../src/i18n/changelog.ts'
 import en from '../src/i18n/en.ts'
 import legalEn from '../src/i18n/legal.en.ts'
 import legalPt from '../src/i18n/legal.pt-BR.ts'
@@ -62,6 +63,27 @@ it('says on the privacy page that a report marked as evidence stays when its sen
   expect(texts(legalPt.privacy).join()).toMatch(/Dois tipos ficam.*marcamos como prova/)
 })
 
+it('gives every entry of the changelog its own id, a real date or none, and short texts', () => {
+  const ids = changelog.map(({ id }) => id)
+  expect(new Set(ids).size).toBe(ids.length)
+  expect(ids.filter((id) => !/^[a-z]+(-[a-z]+)*$/.test(id))).toEqual([])
+  const dates = changelog.flatMap(({ date }) => date ?? [])
+  expect(dates.filter((d) => new Date(d).toISOString().slice(0, 10) !== d)).toEqual([])
+  const said = changelog.flatMap(({ title, text }) => [...Object.values(title), ...Object.values(text)])
+  expect(said.filter((s) => !s.trim() || s.split(' ').length > 45)).toEqual([])
+})
+
+it('shows the newest day of the changelog first and leaves out what is not live', () => {
+  const entry = (id: string, date: string | null): Entry => ({ ...changelog[0], id, date })
+  const days = liveDays([entry('a', '2026-12-25'), entry('b', null), entry('c', '2027-01-02')])
+  expect(days.map(([date, entries]) => [date, ...entries.map(({ id }) => id)])).toEqual([
+    ['2027-01-02', 'c'],
+    ['2026-12-25', 'a'],
+  ])
+  expect(dayName('2026-12-25', 'en')).toBe('25 December 2026')
+  expect(dayName('2026-12-25', 'pt-BR')).toBe('25 de dezembro de 2026')
+})
+
 const BANNED = {
   'the disc is not money, because Riot forbids crypto': /\b(coins?|tokens?|crypto|moedas?|fichas?|cripto)\b/i,
   'two players decide after every game, not after three':
@@ -70,5 +92,5 @@ const BANNED = {
 }
 
 it.each(Object.entries(BANNED))('%s', (_, banned) => {
-  expect(texts([en, pt, legalEn, legalPt]).filter((t) => banned.test(t))).toEqual([])
+  expect(texts([en, pt, legalEn, legalPt, changelog]).filter((t) => banned.test(t))).toEqual([])
 })

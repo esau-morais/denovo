@@ -389,6 +389,7 @@ const pt: Messages = {
   },
   privacy: 'Privacidade',
   terms: 'Termos',
+  changelog: 'Novidades',
   retry: 'Algo deu errado. Tente de novo.',
   noPage: 'Essa página não existe.',
   noScript: 'Ative o JavaScript para usar o denovo.',

@@ -25,7 +25,7 @@ export function ContactScreen() {
     const letter = new FormData(e.currentTarget)
     if (String(letter.get('body')).trim()) return contact.mutate(letter)
     setEmpty(true)
-    e.currentTarget.querySelector('textarea')?.focus()
+    e.currentTarget.querySelector<HTMLTextAreaElement>('[name=body]')?.focus()
   }
   return (
     <Sheet title={t.contactH}>
@@ -57,7 +57,7 @@ export function ContactScreen() {
               {empty && <FieldError match>{t.messageEmpty}</FieldError>}
             </div>
           </Field>
-          <Field name="reply" className="mt-1 font-semibold">
+          <Field name="reply" className="mt-3 font-semibold">
             <FieldLabel>{t.replyTo}</FieldLabel>
             <Input
               maxLength={120}

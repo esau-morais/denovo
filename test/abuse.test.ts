@@ -177,6 +177,18 @@ it('keeps that pause when the person who reported deletes the account', async ()
   expect(left.results).toEqual([])
 })
 
+it('keeps only a report marked as evidence when its sender deletes the account', async () => {
+  const [ana, bia] = [await player('proof-ana'), await player('proof-bia')]
+  const id = await duoOf(ana, bia)
+  for (const reason of ['other', 'cheating']) await bia.call('POST', `/duos/${id}/report`, { reason })
+  await env.DB.prepare(`UPDATE reports SET hold = 1 WHERE duo_id = ? AND reason = 'cheating'`).bind(id).run()
+  await bia.call('DELETE', '/me')
+  await sentDaysAgo('proof-ana', 400)
+  await cleanup()
+  const left = await env.DB.prepare('SELECT reason FROM reports WHERE duo_id = ?').bind(id).all()
+  expect(left.results).toEqual([{ reason: 'cheating' }])
+})
+
 it('ends the pause for other reasons after 30 days', async () => {
   const bad = await player('late-bad')
   for (const name of ['late-ana', 'late-bia', 'late-caio']) {

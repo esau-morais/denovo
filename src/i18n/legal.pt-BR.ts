@@ -1,7 +1,7 @@
 import type { Pages } from './legal.en.ts'
 
 const pt: Pages = {
-  updated: 'Atualizado em 24 de dezembro de 2026.',
+  updated: 'Atualizado em 25 de dezembro de 2026.',
   privacy: [
     'Privacidade',
     [
@@ -43,7 +43,7 @@ const pt: Pages = {
       ],
       [
         'Apagar a conta',
-        '"Apagar minha conta", no seu perfil, remove sua conta, buscas, pedidos, duos, respostas, convites e as denúncias que você enviou. Um tipo fica: a denúncia de que alguém pode ter menos de 18 anos, se nenhuma pessoa a revisou ainda. Ela fica até alguém revisar, e depois pelo mesmo prazo das outras denúncias, sem os dados da sua conta. Denúncias que outras pessoas fizeram sobre você ficam por até 12 meses, sem os dados da sua conta. Se o denovo fechar, apagamos os dados, salvo o que a lei mandar guardar.',
+        '"Apagar minha conta", no seu perfil, remove sua conta, buscas, pedidos, duos, respostas, convites e as denúncias que você enviou. Dois tipos ficam, sem os dados da sua conta: a denúncia de que alguém pode ter menos de 18 anos, se nenhuma pessoa a revisou ainda, e a denúncia que marcamos como prova. A primeira fica até alguém revisar, e depois pelo mesmo prazo das outras denúncias. A segunda não tem data certa para ser apagada. Denúncias que outras pessoas fizeram sobre você ficam por até 12 meses, sem os dados da sua conta. Se o denovo fechar, apagamos os dados, salvo o que a lei mandar guardar.',
       ],
       [
         'Seus direitos',

@@ -303,18 +303,20 @@ test('Overwatch players on PC and console do not see each other', async () => {
 
 test('someone who gave no hours can play any time, and is asked to play in the evening', async () => {
   const [a, b, c] = await Promise.all(['z1', 'z2', 'z3'].map(player))
-  const hour = (at: number) => new Date(at - 3 * 3_600_000).getUTCHours()
+  /** The first time can be later than usual, because it is at least two hours from now. */
+  const laterHours = ({ slots }: { slots: number[] }) =>
+    slots.slice(1).map((at) => new Date(at - 3 * 3_600_000).getUTCHours())
   expect((await json(a.save('me', { langs, week: undefined }))).search.week).toEqual([])
   const both = (await json(b.save('me', { langs, week: [] }))).people
-  expect(both.map((p: any) => p.slots.map(hour))).toEqual([[20, 20, 20]])
+  expect(both.map(laterHours)).toEqual([[20, 20]])
   const night = [{ days: EVERY_DAY, from: 26, to: 30 }]
   const { people } = await json(c.save('me', { langs, week: night }))
-  expect(people.map((p: any) => p.slots.map(hour))).toEqual([
-    [2, 2, 2],
-    [2, 2, 2],
+  expect(people.map(laterHours)).toEqual([
+    [2, 2],
+    [2, 2],
   ])
   const [ask] = (await json(c.call('/asks', { to: people[0].id, at: people[0].slots[0] }))).people
-  expect(ask.slots.map(hour)).toEqual([2, 2, 2])
+  expect(laterHours(ask)).toEqual([2, 2])
 })
 
 test('the live queue uses the saved sentence', async () => {

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { env } from 'cloudflare:workers'
 import worker from '../worker/index.ts'
+import { cleanup, heldPlayers } from '../worker/people.ts'
 
 const SITE = 'https://denovo.test'
 
@@ -134,6 +135,61 @@ it('does not pause a player again for the same person after a report was cleared
   expect(await held()).toBe('')
   await minor(caio, await duoOf(ana, caio))
   expect(await held()).toBe('held')
+})
+
+const sentDaysAgo = (reported: string, days: number) =>
+  env.DB.prepare(`UPDATE reports SET created_at = ? WHERE target = (SELECT id FROM users WHERE handle = ?)`)
+    .bind(Date.now() - days * 86_400_000, reported)
+    .run()
+
+it('keeps a player who may be under 18 paused until a person reviews it', async () => {
+  const [ana, bia] = [await player('young-ana'), await player('young-bia')]
+  const id = await duoOf(ana, bia)
+  await bia.call('POST', `/duos/${id}/report`, { reason: 'minor' })
+  const held = async () => (await ana.call('GET', '/me')).body.held
+  const [who] = (
+    await env.DB.prepare(`SELECT id FROM users WHERE handle = 'young-ana'`).all<{ id: string }>()
+  ).results
+  for (const days of [31, 400]) {
+    await sentDaysAgo('young-ana', days)
+    await cleanup()
+    expect(await held()).toBe('held')
+    expect(await heldPlayers()).toContainEqual(who)
+  }
+  await env.DB.prepare('UPDATE reports SET cleared = 1 WHERE duo_id = ?').bind(id).run()
+  expect(await held()).toBe('')
+  await cleanup()
+  const left = await env.DB.prepare('SELECT id FROM reports WHERE duo_id = ?').bind(id).all()
+  expect(left.results).toEqual([])
+})
+
+it('keeps that pause when the person who reported deletes the account', async () => {
+  const [ana, bia] = [await player('left-ana'), await player('left-bia')]
+  const id = await duoOf(ana, bia)
+  await bia.call('POST', `/duos/${id}/report`, { reason: 'minor' })
+  await bia.call('DELETE', '/me')
+  expect((await ana.call('GET', '/me')).body.held).toBe('held')
+
+  await sentDaysAgo('left-ana', 400)
+  await ana.call('DELETE', '/me')
+  await cleanup()
+  const left = await env.DB.prepare('SELECT id FROM reports WHERE duo_id = ?').bind(id).all()
+  expect(left.results).toEqual([])
+})
+
+it('ends the pause for other reasons after 30 days', async () => {
+  const bad = await player('late-bad')
+  for (const name of ['late-ana', 'late-bia', 'late-caio']) {
+    const other = await player(name)
+    const id = await duoOf(bad, other)
+    await env.DB.prepare(`UPDATE duos SET source = 'queue' WHERE id = ?`).bind(id).run()
+    await other.call('POST', `/duos/${id}/report`, { reason: 'harassment' })
+  }
+  const held = async () => (await bad.call('GET', '/me')).body.held
+  await sentDaysAgo('late-bad', 29)
+  expect(await held()).toBe('held')
+  await sentDaysAgo('late-bad', 31)
+  expect(await held()).toBe('')
 })
 
 const headers = readFileSync('public/_headers', 'utf8')

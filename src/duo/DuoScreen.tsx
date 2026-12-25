@@ -58,15 +58,26 @@ export function DuoScreen({ duo, rating, setRating }: Props) {
   }
 
   if (rating) return <Rate busy={busy} done={rate} />
+  const end = (
+    <>
+      <p role="alert" className="mt-4 min-h-[1.5em] font-semibold">
+        {change.isError && (change.error.message === 'slow' ? t.slow : t.retry)}
+      </p>
+      {status !== 'asked' && <Report id={duo.id} />}
+    </>
+  )
   if (duo.mine === '' && status !== 'asked')
     return (
-      <AskName
-        game={game}
-        server={server}
-        busy={busy}
-        back={() => navigate({ to: '/' })}
-        done={(name) => send('name', { name })}
-      />
+      <>
+        <AskName
+          game={game}
+          server={server}
+          busy={busy}
+          back={() => navigate({ to: '/' })}
+          done={(name) => send('name', { name })}
+        />
+        {end}
+      </>
     )
   return (
     <>
@@ -107,10 +118,7 @@ export function DuoScreen({ duo, rating, setRating }: Props) {
         </>
       )}
       {status === 'kept' && <Kept duo={duo} me={me} busy={busy} send={send} />}
-      <p role="alert" className="mt-4 min-h-[1.5em] font-semibold">
-        {change.isError && (change.error.message === 'slow' ? t.slow : t.retry)}
-      </p>
-      {status !== 'asked' && <Report id={duo.id} />}
+      {end}
     </>
   )
 }

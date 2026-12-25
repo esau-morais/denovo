@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers'
-import { and, eq, gt, inArray, isNotNull, isNull, lt, notExists, or, type SQL, sql } from 'drizzle-orm'
+import { and, eq, gt, inArray, isNotNull, isNull, lt, not, notExists, or, type SQL, sql } from 'drizzle-orm'
 import { alias } from 'drizzle-orm/sqlite-core'
 import { db, includes } from './db.ts'
 import {
@@ -43,7 +43,16 @@ const clearedBefore = db
     ),
   )
 const openReports = () =>
-  and(eq(reports.cleared, false), gt(reports.created_at, Date.now() - 30 * DAY), notExists(clearedBefore))
+  and(
+    eq(reports.cleared, false),
+    or(eq(reports.reason, 'minor'), gt(reports.created_at, Date.now() - 30 * DAY)),
+    notExists(clearedBefore),
+  )
+const holdsPlayerUntilReview = and(
+  eq(reports.reason, 'minor'),
+  eq(reports.cleared, false),
+  inArray(reports.target, db.select({ id: users.id }).from(users)),
+)!
 
 export const heldPlayers = () =>
   db
@@ -102,7 +111,9 @@ export const removal = (uid: string) =>
   [
     db.delete(answers).where(or(eq(answers.user_id, uid), eq(answers.about, uid))),
     db.delete(invites).where(eq(invites.user_id, uid)),
-    db.delete(reports).where(and(eq(reports.reporter, uid), eq(reports.hold, 0))),
+    db
+      .delete(reports)
+      .where(and(eq(reports.reporter, uid), eq(reports.hold, 0), not(holdsPlayerUntilReview))),
     db.delete(duos).where(includes(duos, uid)),
     db.update(duos).set({ via: null }).where(eq(duos.via, uid)),
     db.update(messages).set({ user_id: null }).where(eq(messages.user_id, uid)),
@@ -125,7 +136,15 @@ export async function cleanup() {
     db.delete(asks).where(lt(asks.created_at, ago(PROMISED_DAYS.asks))),
     db.delete(ai_uses).where(lt(ai_uses.day, new Date(ago(1)).toISOString().slice(0, 10))),
     db.delete(messages).where(lt(messages.created_at, ago(PROMISED_DAYS.messages))),
-    db.delete(reports).where(and(eq(reports.hold, 0), lt(reports.created_at, ago(PROMISED_DAYS.reports)))),
+    db
+      .delete(reports)
+      .where(
+        and(
+          eq(reports.hold, 0),
+          lt(reports.created_at, ago(PROMISED_DAYS.reports)),
+          not(holdsPlayerUntilReview),
+        ),
+      ),
     db
       .delete(blocked)
       .where(and(eq(blocked.reason, 'minor'), lt(blocked.created_at, ago(PROMISED_DAYS.minors)))),

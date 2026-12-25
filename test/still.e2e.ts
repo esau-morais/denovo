@@ -30,7 +30,7 @@ const SIGNED_IN: Screen[] = [
   { name: 'Home', at: '/' },
   { name: 'Queue, rank', at: '/queue', prefs: 'noRank' },
   { name: 'Search', at: '/queue?data=empty' },
-  { name: 'Search results', at: '/queue?data=demo' },
+  { name: 'Search results', at: '/queue?data=demo', textWrapsAt: [320] },
   { name: 'Search results, long', at: '/queue?data=worst', textWrapsAt: [320, 390] },
   { name: 'Search without results', at: '/queue?data=one' },
   { name: 'Request', at: '/ask/k1?data=demo', textWrapsAt: [320, 390, 768, 1440] },

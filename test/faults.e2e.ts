@@ -152,6 +152,18 @@ it('asks for the in-game name after the match, and sends it once when it is pres
   expect(await sent('POST /api/duos/w7/name')).toBe(1)
 })
 
+it('can report from the screen that asks for the in-game name', async () => {
+  await page.go('/duo/w7?data=worst', 'en')
+  await answer({ 'POST /api/duos/w7/report': {}, 'POST /api/duos/w7/name': {} })
+  await page.click('report', 'en')
+  await soon('The report', reportOpen)
+  await page.click('They may be under 18', 'en')
+  await page.click('Send report and block', 'en')
+  await soon('The end of the report', reportClosed)
+  expect(await sent('POST /api/duos/w7/report')).toBe(1)
+  expect(await sent('POST /api/duos/w7/name')).toBe(0)
+})
+
 const REPORT = '/api/duos/d2/report'
 const reportOpen = `!!document.querySelector('[role=dialog][data-open] form')`
 const reportClosed = `!document.querySelector('[role=dialog]')?.checkVisibility()`

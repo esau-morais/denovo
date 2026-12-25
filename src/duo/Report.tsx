@@ -12,6 +12,7 @@ import { Field, FieldLabel } from '@ui-sdk/react/field'
 import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio'
 import { Textarea } from '@ui-sdk/react/textarea'
 import { cn } from 'cn'
+import { FlagIcon } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { REPORT_REASONS } from '../../shared/protocol.ts'
 import { refreshMe } from '../account/me.ts'
@@ -50,7 +51,10 @@ export function Report({ id }: { id: string }) {
   }
   return (
     <Dialog open={open} onOpenChange={setOpen} dismissible={!report.isPending} closeOnOutsidePress={!typed}>
-      <DialogTrigger className="soft link mt-4 block text-sm">{t.report}</DialogTrigger>
+      <DialogTrigger className="link mt-4 flex min-h-11 items-center gap-2 font-semibold">
+        <FlagIcon aria-hidden className="size-4 shrink-0" />
+        {t.report}
+      </DialogTrigger>
       <DialogBackdrop className={dialogLook.backdrop} />
       <DialogContent
         keepMounted

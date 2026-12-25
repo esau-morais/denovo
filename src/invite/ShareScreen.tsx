@@ -23,14 +23,21 @@ export function ShareScreen({ with: id }: { with?: string }) {
   useStage({ game: pair?.game })
   useMeEvery(10_000)
   const [known] = useState(() => new Set(duos.map((d) => d.id)))
+  const [changing, setChanging] = useState(false)
   const joined = duos.find((d) => !known.has(d.id))?.id
   if (joined) return <Navigate to="/duo/$id" params={{ id: joined }} replace />
+  if (changing) {
+    const close = () => setChanging(false)
+    return <AskName game={game} server={server} back={close} done={close} />
+  }
   if (!pair?.mine && needsName(prefs, game))
     return <AskName game={game} server={server} back={() => history.back()} />
-  return <ShareLink id={id} pair={pair} />
+  return <ShareLink id={id} pair={pair} change={() => setChanging(true)} />
 }
 
-function ShareLink({ id, pair }: { id?: string; pair?: DuoView }) {
+type LinkProps = { id?: string; pair?: DuoView; change: () => void }
+
+function ShareLink({ id, pair, change }: LinkProps) {
   const { t } = useText()
   const prefs = usePrefs()
   const fail = useFail()
@@ -67,7 +74,7 @@ function ShareLink({ id, pair }: { id?: string; pair?: DuoView }) {
       <p role="status" className="mt-5 max-w-[42ch] text-base leading-relaxed">
         {pair ? t.trioReady(pair.handle, t.trioMode[game]) : t.invReady}
       </p>
-      <SeenAs game={game} />
+      <SeenAs game={game} change={change} />
     </>
   )
 }

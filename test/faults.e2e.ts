@@ -493,6 +493,33 @@ it('keeps a player signed in when the first requests for the account fail', asyn
   await page.view.cdp('Network.setBlockedURLs', { urls: [] })
 })
 
+it('keeps the in-game name when you press Change, until you continue with another one', async () => {
+  const saved = () =>
+    page.see<string>(`JSON.parse(localStorage.getItem('prefs.2')).names['Riot ID'] ?? 'nothing'`)
+  const name = `document.querySelector('input[name=name]')`
+  const change = async () => {
+    await page.click('change', 'en')
+    await soon('The name', `${name}?.value === 'Kai#BR1'`)
+  }
+  await page.signIn('shot')
+  await page.see(
+    `localStorage.setItem('prefs.2', JSON.stringify({ hide: true, names: { 'Riot ID': 'Kai#BR1' } })) ?? true`,
+  )
+  await openWith('/share', { 'POST /api/invite': { body: { code: 'abc' } } })
+  await shows('Kai#BR1')
+  await change()
+  expect(await saved()).toBe('Kai#BR1')
+  await page.click('back_', 'en')
+  await shows(en.seen('Kai#BR1'))
+  await change()
+  await page.see(`${name}.select() ?? true`)
+  await write('input[name=name]', 'Nova#EUW')
+  await press('main form [type=submit]')
+  await shows(en.seen('Nova#EUW'))
+  expect(await saved()).toBe('Nova#EUW')
+  await page.see(`localStorage.removeItem('prefs.2') ?? true`)
+})
+
 const inLanguage = (path: string, lang: string) =>
   soon(`${path} in ${lang}`, `location.pathname + document.documentElement?.lang === '${path}${lang}'`)
 const saveLang = (lang: string | null) =>

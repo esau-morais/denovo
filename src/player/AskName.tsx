@@ -6,7 +6,7 @@ import { useText } from '../i18n/index.ts'
 import { Button } from '../ui/Button.tsx'
 import { Place } from '../ui/Place.tsx'
 import { Title } from '../ui/Title.tsx'
-import { changeName, changePrefs } from './prefs.ts'
+import { changeName, changePrefs, hiddenName, usePrefs } from './prefs.ts'
 
 const EXAMPLE = { 'Riot ID': 'Kai#BR1', BattleTag: 'Kai#11234' }
 
@@ -21,6 +21,7 @@ type Props = {
 export function AskName({ game, server, busy = false, back, done }: Props) {
   const { t } = useText()
   const { nameKind } = GAMES[game]
+  const old = hiddenName(usePrefs(), game)
   const [bad, setBad] = useState(false)
   const send = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -37,6 +38,7 @@ export function AskName({ game, server, busy = false, back, done }: Props) {
       <Field name="name" invalid={bad || undefined} className="mt-6">
         <FieldLabel className="sr-only">{nameKind}</FieldLabel>
         <Input
+          defaultValue={old}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}

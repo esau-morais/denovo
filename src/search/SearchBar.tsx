@@ -3,24 +3,20 @@ import { Textarea } from '@ui-sdk/react/textarea'
 import { cn } from 'cn'
 import { SearchIcon } from 'lucide-react'
 import type { FormEvent } from 'react'
-import { GAMES } from '../../shared/games.ts'
 import { useText } from '../i18n/index.ts'
 import { Button } from '../ui/Button.tsx'
-import { Confirm } from '../ui/Confirm.tsx'
 import { ReserveSpace } from '../ui/ReserveSpace.tsx'
 import type { SearchState } from './useSearch.ts'
 
 export function SearchBar({
-  search: { game, found, text, setTyped, busy, trouble, search, end, endFailed },
+  search: { game, found, text, setTyped, busy, trouble, search },
 }: {
   search: SearchState
 }) {
   const { t, day } = useText()
   const refusals: Record<string, string> = { contact: t.search.contact, slow: t.slow }
   const until = found?.search?.until
-  const problem = trouble
-    ? (refusals[trouble] ?? t.search.failed)
-    : endFailed && (endFailed === 'slow' ? t.slow : t.retry)
+  const problem = trouble && (refusals[trouble] ?? t.search.failed)
   const send = (e: FormEvent) => {
     e.preventDefault()
     search()
@@ -51,18 +47,6 @@ export function SearchBar({
               <FieldDescription role="status" className={cn('grow', problem ? 'font-bold' : 'soft')}>
                 {problem || (until ? t.search.keep(day(until)) : t.search.why)}
               </FieldDescription>
-              {until && (
-                <Confirm
-                  className="link shrink-0"
-                  ask={t.search.endSure}
-                  why={t.search.endWhy(GAMES[game].name)}
-                  no={t.back_}
-                  yes={t.search.end}
-                  onYes={end}
-                >
-                  {t.search.end}
-                </Confirm>
-              )}
               <Button
                 type="submit"
                 disabled={busy}

@@ -353,6 +353,7 @@ const en = {
   },
   kind: 'What is it about?',
   message: 'Message',
+  messageEmpty: 'Write a message first.',
   replyTo: 'Email or Discord name, if you want an answer',
   contactSend: 'Send',
   contactOk: 'Sent. We answer within 15 days if you left a way to reach you.',

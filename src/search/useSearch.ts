@@ -7,7 +7,6 @@ import { api } from '../lib/api.ts'
 import { queryClient } from '../lib/query.ts'
 import { zone } from '../player/guess.ts'
 import { changePrefs, needsRank } from '../player/prefs.ts'
-import { focusSoon } from '../ui/focusSoon.ts'
 import { without } from './label.ts'
 
 const SAVING = ['search']
@@ -111,18 +110,6 @@ export function useSearch(prefs: Prefs, active: boolean, saved: () => void) {
   })
   useEffect(() => saveAgain(unsaved), [unsaved])
 
-  const remove = useMutation({
-    mutationFn: () => api(`/search/${game}`, {}, 'DELETE'),
-    onSuccess: async () => {
-      setDraft({})
-      setTyped('')
-      changePrefs({ text: '' })
-      setJustHid([])
-      await setFound({ search: null, people: [], hidden: [], drop: [] })
-      saved()
-      focusSoon('who')
-    },
-  })
   const people = found?.people ?? []
   const stillHid = justHid.filter((h) => people.every((p) => p.id !== h.person.id))
   const rows = people.map((person) => ({ person, hidden: false }))
@@ -169,8 +156,6 @@ export function useSearch(prefs: Prefs, active: boolean, saved: () => void) {
       if (own) put(without(wish, kind))
       else setDraft({ ...draft, ...without(wish, kind) })
     },
-    end: () => remove.mutate(),
-    endFailed: remove.error?.message,
     showFailed: unhide.error?.message,
   }
 }

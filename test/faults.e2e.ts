@@ -431,6 +431,23 @@ it('gives the focus to the answer when a message was sent', async () => {
   expect(await focused()).toBe(`P ${en.contactOk}`)
 })
 
+it('asks for a message in the page when it is empty, and moves nothing', async () => {
+  await page.go('/contact', 'en')
+  await answer({ 'POST /api/contact': {} })
+  const error = `document.querySelector('form textarea').ariaDescribedByElements?.[0]?.innerText ?? ''`
+  const replyTop = () => page.see<number>(`document.querySelector('input[name=reply]').offsetTop`)
+  const before = await replyTop()
+  for (const text of ['', '   ']) {
+    if (text) await write('textarea[name=body]', text)
+    expect(await page.see<string>(error)).toBe('')
+    await press('main form [type=submit]')
+    await soon('The error', `${error} === ${JSON.stringify(en.messageEmpty)}`)
+    expect(await page.see<string>('document.activeElement.name')).toBe('body')
+    expect(await replyTop()).toBe(before)
+  }
+  expect(await sent('POST /api/contact')).toBe(0)
+})
+
 it('keeps the focus on the button when a message was not sent, and sends once for two presses of Enter', async () => {
   await page.go('/contact', 'en')
   await answer({ 'POST /api/contact': { ms: 300, status: 503, body: {} } })

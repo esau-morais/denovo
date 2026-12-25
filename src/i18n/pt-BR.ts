@@ -362,6 +362,7 @@ const pt: Messages = {
   },
   kind: 'Sobre o que é?',
   message: 'Mensagem',
+  messageEmpty: 'Escreva uma mensagem primeiro.',
   replyTo: 'E-mail ou nome no Discord, se quiser resposta',
   contactSend: 'Enviar',
   contactOk: 'Enviado. Respondemos em até 15 dias se você deixou um contato.',

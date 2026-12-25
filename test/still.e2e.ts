@@ -456,20 +456,18 @@ it('keeps the same gap around the switch, whatever it says', async () => {
   expect(wrong).toEqual([])
 })
 
-it('keeps the row with the search button at one height, with "Delete" as the only other button', async () => {
+it('keeps the row with the search button at one height, and "Search" as its only button', async () => {
   const wrong: string[] = []
   for (const lang of LANGS) {
     await open('/queue?data=demo', 'known', lang)
     await page.until('The list', `!!document.querySelector('${PARTS.list}')`)
     for (const [width, height] of SIZES) {
       await page.resize(width, height)
-      const row = await page.see<{ links: string; height: number }>(`(() => {
+      const row = await page.see<{ others: number; height: number }>(`(() => {
         const row = document.querySelector('search [role=status]').parentElement
-        const links = [...row.querySelectorAll('button:not(.go)')].map((b) => b.textContent).join()
-        return { links, height: row.offsetHeight }
+        return { others: row.querySelectorAll('button:not(.go)').length, height: row.offsetHeight }
       })()`)
-      if (row.links !== TEXTS[lang].search.end || row.height !== 44)
-        wrong.push(`${width}px, ${lang}: ${JSON.stringify(row)}`)
+      if (row.others || row.height !== 44) wrong.push(`${width}px, ${lang}: ${JSON.stringify(row)}`)
     }
   }
   expect(wrong).toEqual([])
@@ -581,8 +579,8 @@ it("draws every menu and dialog as a flat panel with a bar in the game's colour,
         await check(what, id, '[role=dialog]', id)
         await check(what, '[role=dialog] [role=combobox]', '[role=listbox]', '[role=combobox][data-open]')
       }
-      await open(`/queue?data=demo&game=${game}`, 'known')
-      await check(what, 'search button.link', '[role=alertdialog]')
+      await open(`/?data=demo&game=${game}`, 'known')
+      await check(what, 'main [aria-label^="Delete:"]', '[role=alertdialog]')
       const gaps = await page.see<number[]>(`(() => {
         const panel = document.querySelector('[role=alertdialog]')
         const [no, yes] = [...panel.querySelectorAll('button')].map((b) => b.getBoundingClientRect())

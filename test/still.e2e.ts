@@ -475,6 +475,43 @@ it('keeps the row with the search button at one height, with "Delete" as the onl
   expect(wrong).toEqual([])
 })
 
+it.each(['demo', 'worst'])(
+  'keeps "Find a duo" on the first screen, in line with the list: %s',
+  async (data) => {
+    const wrong: string[] = []
+    for (const [width, height] of [
+      [375, 812],
+      [1440, 900],
+    ])
+      for (const lang of LANGS) {
+        await page.resize(width, height)
+        await open(`/?data=${data}`, 'league', lang)
+        await page.until('The list', `!!document.querySelector('main li button')`)
+        await settled(FORM)
+        const [bottom, ...edges] = await page.see<number[]>(`(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect()
+        const ends = [...document.querySelectorAll('main li')].filter((e) => e.checkVisibility())
+          .map((e) => e.querySelector('svg').parentElement.getBoundingClientRect().right)
+        const [list, form] = [box('main ul'), box('main .frame')]
+        return [box('#start').bottom, list.left - form.left, list.right - form.right, Math.max(...ends) - Math.min(...ends)]
+      })()`)
+        if (bottom > height || edges.some((e) => Math.abs(e) > 0.5))
+          wrong.push(`${lang} ${width}px: ends at ${bottom}, edges ${edges}`)
+      }
+    expect(wrong).toEqual([])
+  },
+)
+
+it('shows the whole list in a dialog, and leaves the page as it was', async () => {
+  await page.resize(1440, 900)
+  await open('/?data=worst', 'league')
+  await page.until('The list', `!!document.querySelector('main li button')`)
+  const before = await settled('main .frame, main .go')
+  await page.click('showAll', 'en')
+  await page.until('Every row', `document.querySelectorAll('[role=dialog] li').length === 25`)
+  expect(moved(before, await settled('main .frame, main .go'))).toEqual([])
+})
+
 it('gives the scroll bar the colour of the game', async () => {
   const colour = () => page.see<string>('getComputedStyle(document.documentElement).scrollbarColor')
   await open('/?data=empty')

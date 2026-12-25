@@ -14,6 +14,6 @@ export const useDropSearch = () =>
         sessionStorage.removeItem('found')
       } catch {}
       await refreshMe()
-      focusSoon('plans', 'start')
+      focusSoon('all-plans', 'plans', 'start')
     },
   })

@@ -343,6 +343,27 @@ it('deletes a search in the list on the home page, and says so when that fails',
   await soon('The focus', `document.activeElement.id === 'plans'`)
 })
 
+it('deletes a search from the whole list, and keeps the focus there', async () => {
+  const left = { ...player, duos: [], searches: [{ game: 'lol', until: Date.now() + 1e9 }] }
+  const bin = '[role=dialog] [aria-label="Delete: League of Legends"]'
+  const drop = async () => {
+    await soon('The bin', `!!document.querySelector('${bin}:not([data-disabled])')`)
+    await press(bin)
+    await soon('The question', `!!document.querySelector('[role=alertdialog] .go')`)
+    await press('[role=alertdialog] .go')
+  }
+  await page.go('/?data=worst', 'en')
+  await answer({ 'DELETE /api/search/lol': { status: 503, body: {} } })
+  await page.click('showAll', 'en')
+  await drop()
+  await soon('The reason', `document.querySelector('[role=dialog]').innerText.includes('${en.retry}')`)
+  const duos = Array.from({ length: 5 }, (_, i) => ({ ...duo, id: `d${i}`, handle: `player_${i}` }))
+  await answer({ 'DELETE /api/search/lol': {}, 'GET /api/me': { body: { ...left, duos, searches: [] } } })
+  await drop()
+  await soon('Five rows', `document.querySelectorAll('[role=dialog] li').length === 5`)
+  await soon('The focus', `document.activeElement.id === 'all-plans'`)
+})
+
 it('sees without a reload that notifications are allowed again', async () => {
   /** Chrome without a window always calls the permission denied, but it does send the event for a change. */
   const set = async (setting: string, permission: string) => {

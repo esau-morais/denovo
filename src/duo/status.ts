@@ -14,6 +14,21 @@ export function needsYou(d: DuoView) {
   return d.status === 'kept' && (!d.next || isDue(d) || (!d.next.ok && !d.next.mine))
 }
 
+/** What the list on the home page shows as waiting for you. "Play again?" must never depend on what they did. */
+export function standsOut(d: DuoView) {
+  if (d.status === 'kept') return isDue(d) || (d.next !== null && !d.next.ok && !d.next.mine)
+  return d.status === 'asked' || (d.status === 'playing' && firstGame(d) === null)
+}
+
+const agreedAt = (d: DuoView) => (d.next?.ok && d.status !== 'waiting' ? d.next.at : Infinity)
+const place = (d: DuoView) => (standsOut(d) ? 0 : agreedAt(d))
+
+export const inOrder = (duos: DuoView[]) =>
+  duos.toSorted((a, b) => (place(a) === place(b) ? 0 : place(a) - place(b)))
+
+/** Discord allows a name of only dots and underscores, which nobody recognises in a list. */
+export const isReadable = (name: string) => /[\p{L}\p{N}]/u.test(name)
+
 export function statusLine({ t, when }: Text, d: DuoView) {
   const first = firstGame(d)
   if (first !== null) return when(first)

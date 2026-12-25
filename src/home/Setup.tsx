@@ -6,7 +6,12 @@ import { useText } from '../i18n/index.ts'
 import { changePrefs, usePrefs } from '../player/prefs.ts'
 import { Pick } from '../ui/Pick.tsx'
 
-const SHORT: Record<Game, string> = { valorant: 'Valorant', lol: 'LoL', tft: 'TFT', overwatch: 'Overwatch' }
+export const SHORT: Record<Game, string> = {
+  valorant: 'Valorant',
+  lol: 'LoL',
+  tft: 'TFT',
+  overwatch: 'Overwatch',
+}
 const CELL =
   'h-[clamp(58px,8.4dvh,68px)] w-full items-center px-2 pt-5 text-[clamp(15px,3.2cqw,18px)] font-medium @min-[330px]:px-3 @min-[480px]:px-4'
 const PICK = cn('peer border-b-0 focus-visible:shadow-none', CELL)

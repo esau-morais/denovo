@@ -131,8 +131,14 @@ body {
   translate: -50% -50%;
   opacity: 0.001;
   will-change: opacity;
+  --middle: calc(12px + min(28vw, 13.5dvh));
+  --under-header: calc(50% - var(--middle) + 60px);
+  mask-image: linear-gradient(transparent var(--under-header), #000 calc(var(--under-header) + 40px));
 }
 @media (width >= 48rem) {
+  .halo {
+    --middle: 50dvh;
+  }
   .scene img {
     left: 50%;
     width: 50%;

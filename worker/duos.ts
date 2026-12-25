@@ -11,6 +11,7 @@ import { adult, player } from './auth.ts'
 import { count } from './count.ts'
 import { db, includes, newId, partner } from './db.ts'
 import { bodyOf, inBackground, ok, Refused } from './http.ts'
+import { dismissedBefore } from './people.ts'
 import { tell } from './push.ts'
 import { answers, duos, invites, reports, users } from './schema.ts'
 import { endSearches } from './search.ts'
@@ -502,6 +503,7 @@ export const duoRoutes = addAll([
             reason,
             note: text,
             created_at: now,
+            repeat: dismissedBefore({ reporter: uid, target }),
           }),
           ...(duo.status === 'kept'
             ? [

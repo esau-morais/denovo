@@ -83,4 +83,4 @@ Sign in with the owner's Discord account and open `/review`. It lists reports an
 - ban or unban a player
 - keep a report as evidence past 12 months
 
-A player is paused after reports from three different partners from the queue or a search within 30 days. That pause ends when a person clears the reports, or when they are 30 days old. One report that a player may be under 18 also pauses them, until a person reviews it, even if its sender deletes their account. `worker/people.ts` holds these rules and the daily cleanup. If you change a period there, change the privacy page too.
+A player is paused after reports from three different partners from the queue or a search within 30 days. That pause ends when a person clears the reports, or when they are 30 days old. One report that a player may be under 18 also pauses them, until a person reviews it, even if its sender deletes their account. If you cleared a report and the same sender reports the same player again, that report is on the list but does not count for a pause. `worker/people.ts` holds these rules and the daily cleanup. If you change a period there, change the privacy page too.

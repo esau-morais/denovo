@@ -142,6 +142,45 @@ const sentDaysAgo = (reported: string, days: number) =>
     .bind(Date.now() - days * 86_400_000, reported)
     .run()
 
+async function owner(name: string) {
+  const who = await player(name)
+  await env.DB.prepare(`UPDATE users SET provider = 'discord' WHERE handle = ?`).bind(name).run()
+  Object.assign(env, { OWNER_DISCORD_ID: name })
+  return who
+}
+
+const DISMISSED_FIRST = ['report', 'dismiss', 'report', 'leave']
+const SENT_TWICE_FIRST = ['report', 'report', 'dismiss', 'leave']
+const LEFT_FIRST = ['report', 'report', 'leave', 'dismiss']
+const OLD = ['report', 'dismiss', 'report', 'a year']
+it.each([[DISMISSED_FIRST], [SENT_TWICE_FIRST], [LEFT_FIRST], [OLD]])(
+  'does not pause a player for a repeat of a dismissed report, and still lists it: %p',
+  async (steps) => {
+    const run = steps.join('-')
+    const boss = await owner(`boss-${run}`)
+    const [ana, bia] = [await player(`again-ana-${run}`), await player(`again-bia-${run}`)]
+    const id = await duoOf(ana, bia)
+    const listed = async () =>
+      (await boss.call('GET', '/admin')).body.reports.filter((r: any) => r.handle === `again-ana-${run}`)
+    const held = async () => (await ana.call('GET', '/me')).body.held
+    let dismissed = false
+    for (const step of steps) {
+      if (step === 'report') await bia.call('POST', `/duos/${id}/report`, { reason: 'minor' })
+      if (step === 'leave') await bia.call('DELETE', '/me')
+      if (step === 'a year') {
+        await sentDaysAgo(`again-ana-${run}`, 400)
+        await cleanup()
+      }
+      if (step === 'dismiss') {
+        await boss.call('POST', `/admin/report/${(await listed())[0].id}`, { act: 'clear' })
+        dismissed = true
+      }
+      expect([step, await held()]).toEqual([step, dismissed ? '' : 'held'])
+    }
+    expect(await listed()).toHaveLength(1)
+  },
+)
+
 it('keeps a player who may be under 18 paused until a person reviews it', async () => {
   const [ana, bia] = [await player('young-ana'), await player('young-bia')]
   const id = await duoOf(ana, bia)

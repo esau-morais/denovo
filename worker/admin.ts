@@ -10,7 +10,7 @@ import type { AdminView } from '../shared/protocol.ts'
 import { player } from './auth.ts'
 import { db, includes } from './db.ts'
 import { bodyOf, ok, Refused } from './http.ts'
-import { block, leaveSearch, scrambledLoginOf } from './people.ts'
+import { block, leaveSearch, markRepeats, scrambledLoginOf } from './people.ts'
 import { answers, blocked, duos, messages, reports, users } from './schema.ts'
 
 const WEEK = 7 * 86_400_000
@@ -147,14 +147,17 @@ export const adminRoutes = addAll([
       const { act } = yield* bodyOf(Schema.Struct({ act: Schema.String }), 'act')
       const report = eq(reports.id, id)
       const found = yield* Effect.promise(() =>
-        db.select({ target: reports.target }).from(reports).where(report).get(),
+        db.select({ reporter: reports.reporter, target: reports.target }).from(reports).where(report).get(),
       )
       if (!found) return yield* new Refused('missing', 404)
       const { target } = found
       const update = (set: Partial<typeof reports.$inferInsert> | { hold: SQL }) =>
         Effect.promise(async () => db.update(reports).set(set).where(report))
       if (act === 'warn') yield* update({ cleared: true, upheld_at: Date.now() })
-      else if (act === 'clear') yield* update({ cleared: true })
+      else if (act === 'clear')
+        yield* Effect.promise(() =>
+          db.batch([db.update(reports).set({ cleared: true }).where(report), markRepeats(found)]),
+        )
       else if (act === 'hold') yield* update({ hold: sql`1 - ${reports.hold}` })
       else if (act === 'ban')
         yield* Effect.promise(async () => {

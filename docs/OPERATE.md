@@ -60,7 +60,7 @@ It opens the Cloudflare sign-in, creates the database, deploys to a free `worker
 - Delete `routes`, which holds the domain. `golive` then sets `SITE` to your address.
 - Empty `DISCORD_CLIENT_ID` and `DONATE_URL`.
 
-After that, `bun run deploy` ships changes. It first runs the checks, the unit tests and the server tests, and it refuses while `DEV_LOGIN` is set on the live site. `bun run deploy --dry` stops before anything goes live.
+After that, `bun run deploy` ships changes. It first runs the checks, the unit tests and the server tests, and it refuses while `DEV_LOGIN` is set on the live site or an entry in `src/i18n/changelog.ts` has no date. `bun run deploy --dry` stops before anything goes live.
 
 ## Settings
 

@@ -22,7 +22,7 @@ It needs `bun run dev`. It prints the path of one picture with all eight, and fa
 | Name | Address | Parts and states |
 | --- | --- | --- |
 | Home | `/` | The setup form: game, server, mic, mode, role. "Find a duo", "Invite someone you just played with". The footer. |
-| Public pages in Portuguese | `/pt`, `/pt/privacy`, `/pt/terms`, `/pt/contact` | The address decides the language of a public page, and the language switch opens the other address. `/` leads to `/pt` when Portuguese was picked, or when nothing was picked and the browser is in Portuguese. |
+| Public pages in Portuguese | `/pt`, `/pt/privacy`, `/pt/terms`, `/pt/contact`, `/pt/changelog` | The address decides the language of a public page, and the language switch opens the other address. `/` leads to `/pt` when Portuguese was picked, or when nothing was picked and the browser is in Portuguese. |
 | Home, signed out | `/`, `--out` | The button says "Continue with Discord", and "Hide my Discord" stands under it. Below the form come the question "Play with them again?", which sends nothing, and the FAQ "Before you sign in". |
 | Home with plans | `/?data=demo` | "Your duos and searches" stands above the form: three rows on a phone, four on a computer, and "Show all" opens the rest in a dialog. Rows that wait for your answer come first, in the colour of the game with a filled arrow. A search has a bin that deletes it. |
 | Discord invite | `/?data=demo` | A pill at the top of the home page with "Join" and a close button. It shows once two players both said yes, until it is closed, or until the next visit after "Join", and only when `DISCORD_URL` is set. |
@@ -44,7 +44,7 @@ It needs `bun run dev`. It prints the path of one picture with all eight, and fa
 | Duo, third player | `/duo/w1?data=worst` | "invited": you decide whether a third player joins. |
 | Share link | `/share`, `/share/$duo` | "Send them this link.", or "Send this to player 3." when it is for a duo. |
 | Invite | `/i/$code` | What the other person opens: "wants to duo with you." or "invited you to a trio." `/i/nothing` shows an expired link. |
-| Sheets | `/privacy`, `/terms`, `/contact`, `/review` | Plain pages over the stage, without the disc. `/review` is for the owner. |
+| Sheets | `/privacy`, `/terms`, `/contact`, `/changelog`, `/review` | Plain pages over the stage, without the disc. `/changelog` is "Changelog" or "Novidades": what changed, by day, newest first. `/review` is for the owner. |
 | Profile | `/profile` | Your Discord name with "Hide my Discord" and the in-game names you typed, your rank in each game, "Notifications", "Sign out" and "Delete my account". A player who has not passed the age check can open it too. |
 | No such page | `/$` | Any other address leads home with the notice "That page does not exist." |
 

@@ -41,6 +41,9 @@ export function Footer() {
           <Link className="link" to="/contact">
             {t.contact}
           </Link>
+          <Link className="link" to="/changelog">
+            {t.changelog}
+          </Link>
         </nav>
         <p className="mt-6 max-w-[90ch] text-xs leading-relaxed text-(--soft) italic">{LEGAL}</p>
       </div>

@@ -380,6 +380,7 @@ const en = {
   },
   privacy: 'Privacy',
   terms: 'Terms',
+  changelog: 'Changelog',
   retry: 'Something went wrong. Try again.',
   noPage: 'That page does not exist.',
   noScript: 'Turn on JavaScript to use denovo.',

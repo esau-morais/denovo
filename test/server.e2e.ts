@@ -398,7 +398,7 @@ test('opens private screens but keeps them out of search', async () => {
 })
 
 test('opens public pages at the address they name themselves', async () => {
-  const sheets = ['/privacy', '/terms', '/contact']
+  const sheets = ['/privacy', '/terms', '/contact', '/changelog']
   for (const path of ['/', '/pt', ...sheets, ...sheets.map((sheet) => `/pt${sheet}`)]) {
     const { status, text } = await get(`${path}?utm_source=x`)
     expect([path, status, text.includes('noindex')]).toEqual([path, 200, false])

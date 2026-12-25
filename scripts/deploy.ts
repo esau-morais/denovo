@@ -3,6 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { $ } from 'bun'
+import changelog from '../src/i18n/changelog.ts'
 import config from '../wrangler.jsonc'
 
 const PORT = 8791
@@ -78,6 +79,9 @@ async function untilEverywhere(files: string[]) {
 }
 
 if ('DEV_LOGIN' in config.vars) stop('DEV_LOGIN is in wrangler.jsonc. It lets anyone sign in as anyone.')
+const undated = changelog.filter(({ date }) => !date).map(({ id }) => id)
+if (undated.length)
+  stop(`src/i18n/changelog.ts has no date for ${undated.join(', ')}. Set the day it goes live.`)
 const isTaken = await fetch(LOCAL).then(
   () => true,
   () => false,

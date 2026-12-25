@@ -1,11 +1,12 @@
 import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { Plugin } from 'vite'
 import { addressIn, OPEN_PAGES } from '../shared/addresses.ts'
+import { ABOUT } from '../src/i18n/changelog.ts'
 import en, { type Messages } from '../src/i18n/en.ts'
 import legalEn, { type Pages } from '../src/i18n/legal.en.ts'
 import legalPt from '../src/i18n/legal.pt-BR.ts'
 import pt from '../src/i18n/pt-BR.ts'
-import { plainApp, plainContact, plainHome, plainLegal } from './plain.ts'
+import { plainApp, plainChangelog, plainContact, plainHome, plainLegal } from './plain.ts'
 
 const TITLE = '<title>denovo</title>'
 const ROOT = '<div id="root"></div>'
@@ -50,6 +51,7 @@ export function pages(html: string, site: string): Record<string, string> {
       privacy: sheet('/privacy', t.privacy, legal.privacy[1][0][1], plainLegal(t, legal, 'privacy')),
       terms: sheet('/terms', t.terms, legal.terms[1][0][1], plainLegal(t, legal, 'terms')),
       contact: sheet('/contact', t.contact, t.contactWhy, plainContact(t)),
+      changelog: sheet('/changelog', t.changelog, ABOUT[lang], plainChangelog(t)),
     }
   }
   const inEnglish = sheets('en', en, legalEn)
@@ -68,9 +70,11 @@ export function pages(html: string, site: string): Record<string, string> {
     'privacy.html': inEnglish.privacy,
     'terms.html': inEnglish.terms,
     'contact.html': inEnglish.contact,
+    'changelog.html': inEnglish.changelog,
     'pt/privacy.html': inPortuguese.privacy,
     'pt/terms.html': inPortuguese.terms,
     'pt/contact.html': inPortuguese.contact,
+    'pt/changelog.html': inPortuguese.changelog,
     'invite.html': page('en', [...hidden, ...card('Want to play? Bora jogar?')], plainApp(en)),
     'app.html': app,
     '404.html': app,

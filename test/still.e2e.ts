@@ -24,6 +24,7 @@ const SIGNED_OUT: Screen[] = [
   { name: 'Invite, expired', at: '/i/nothing', textWrapsAt: [320, 768] },
   { name: 'Contact', at: '/contact', textWrapsAt: [320, 390] },
   { name: 'Privacy', at: '/privacy' },
+  { name: 'Changelog', at: '/changelog', textWrapsAt: [320, 390] },
   { name: 'Privacy in Portuguese', at: '/pt/privacy' },
 ]
 const SIGNED_IN: Screen[] = [

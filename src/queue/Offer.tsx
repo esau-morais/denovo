@@ -5,13 +5,14 @@ import { AboutPlayer } from '../player/AboutPlayer.tsx'
 import { why } from '../player/describe.ts'
 import { PlayerTitle } from '../player/PlayerTitle.tsx'
 import { usePrefs } from '../player/prefs.ts'
+import { Warnings } from '../player/Warnings.tsx'
 import { Button } from '../ui/Button.tsx'
 import { ReserveSpace } from '../ui/ReserveSpace.tsx'
 import { BIG } from '../ui/Title.tsx'
 import { useNow } from '../ui/useNow.ts'
 import type { OpenOffer } from './useQueue.ts'
 
-const LONG_RANK = 'clamp(34px, 4.2vw, 64px)'
+const LONG_RANK_SIZE = 'clamp(34px, 4.2vw, 64px)'
 
 const toTop = (e: HTMLElement | null) => {
   if (e) scrollTo(0, 0)
@@ -33,9 +34,10 @@ export function Offer({ offer: { other, play, until, accepted }, accept, decline
       <PlayerTitle
         game={prefs.game}
         other={other}
-        size={longRank ? LONG_RANK : BIG}
+        size={longRank ? LONG_RANK_SIZE : BIG}
         unranked={play === 'double' ? t.doubleDuo : t.casualDuo}
       />
+      <Warnings other={other} />
       <p className="mt-4 max-w-[36ch] text-lg leading-normal font-medium md:mt-6 md:text-xl md:leading-relaxed">
         {t.play[play]} {why(text, prefs, other)}
       </p>

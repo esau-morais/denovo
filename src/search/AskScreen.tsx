@@ -9,6 +9,7 @@ import { api } from '../lib/api.ts'
 import { AboutPlayer } from '../player/AboutPlayer.tsx'
 import { who, why } from '../player/describe.ts'
 import { sentName, usePrefs } from '../player/prefs.ts'
+import { Warnings } from '../player/Warnings.tsx'
 import { useStage } from '../stage/show.ts'
 import { Button } from '../ui/Button.tsx'
 import { focusSoon } from '../ui/focusSoon.ts'
@@ -52,6 +53,7 @@ export function AskScreen({ ask }: { ask: Ask }) {
       <p className="mt-1 max-w-[36ch] text-lg font-medium leading-relaxed">
         {t.play[ask.play]} {why(text, prefs, other)}
       </p>
+      <Warnings other={other} />
       <AboutPlayer other={other} />
       {moving ? (
         <>

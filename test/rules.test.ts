@@ -2,10 +2,21 @@ import { expect, it } from 'bun:test'
 import { canQueue, type Game, GAMES, type Lang, type Mode } from '../shared/games.ts'
 import { CLASH_MS, common, type Filters, pairUp, type Seeker } from '../shared/match.ts'
 import type { DuoView } from '../shared/protocol.ts'
-import { alsoFree, type Free, freeTimes, isZone, suggest, tidy, weekOf } from '../shared/time.ts'
+import {
+  alsoFree,
+  type Free,
+  freeTimes,
+  isZone,
+  LATEST_PLAN_MS,
+  SOONEST_PLAN_MS,
+  suggest,
+  tidy,
+  weekOf,
+} from '../shared/time.ts'
 import { inOrder, isReadable, standsOut } from '../src/duo/status.ts'
 import { playedTogether } from '../src/home/discord.ts'
 import { guessLangs, langsFromOldPage } from '../src/player/guess.ts'
+import { dayOf, firstAndLastDay, halfHours, moveTo, sameTime, startOn } from '../src/ui/when.ts'
 
 const room = { game: 'valorant', server: 'br' } as const
 const at = (game: Game, name: string) => {
@@ -377,4 +388,31 @@ it('puts the duos that need an answer first, then the agreed games by time', () 
 it('describes a player whose name has no letter or number', () => {
   expect(['???', '_____________', '._.'].filter(isReadable)).toEqual([])
   expect(['4417', 'jo', '_л_'].filter(isReadable)).toHaveLength(3)
+})
+
+it.each(['2026-12-24T21:07', '2026-12-31T23:45', '2026-03-07T12:00', '2026-10-31T00:10', '2028-02-28T18:29'])(
+  'offers only times to play that the server takes, seen at %s',
+  (night) => {
+    const now = new Date(night).getTime()
+    const [first, last] = firstAndLastDay(now)
+    const days = Array.from({ length: 16 }, (_, i) => dayOf(sameTime(now, i))).filter(
+      (day) => day >= first && day <= last,
+    )
+    expect(days.length).toBeGreaterThan(13)
+    const usual = [1, 2, 7].map((n) => sameTime(now, n))
+    const starts = [undefined, now - 1, now + 400 * 3_600_000].map((wanted) => startOn(wanted, now))
+    for (const at of [...days.flatMap((day) => halfHours(day, now)), ...usual, ...starts]) {
+      expect(at - now).toBeGreaterThan(SOONEST_PLAN_MS)
+      expect(at - now).toBeLessThan(LATEST_PLAN_MS)
+      expect(new Date(at).getMinutes() % 30).toBe(0)
+    }
+    for (const day of days) expect(dayOf(moveTo(day, usual[0], now))).toBe(day)
+  },
+)
+
+it('keeps the hour when someone picks another day, and moves it only when it is too late for that', () => {
+  const now = new Date('2026-12-24T21:07').getTime()
+  const at = new Date('2026-12-25T20:30').getTime()
+  expect(moveTo('2026-12-28', at, now)).toBe(new Date('2026-12-28T20:30').getTime())
+  expect(moveTo('2026-12-24', at, now)).toBe(new Date('2026-12-24T22:00').getTime())
 })

@@ -415,10 +415,109 @@ it('gives the focus to the new plan when the time that was pressed is gone', asy
     'POST /api/duos/d1/next': {},
     'GET /api/me': { body: { ...player, duos: [{ ...duo, next }] } },
   })
-  await press('main .btn.line')
-  await shows('Waiting for them.')
+  await page.click('send_', 'en')
+  await shows('Waiting for nina.')
   await Bun.sleep(100)
   expect(await focused()).toStartWith('P You suggested')
+})
+
+it('suggests the day and the hour that someone picks, once', async () => {
+  await page.go('/duo/d1?data=demo', 'en')
+  await answer({ 'POST /api/duos/d1/next': { ms: 300 } })
+  await page.see(`(() => {
+    const fake = window.fetch
+    window.bodies = []
+    window.fetch = (url, init) => (init?.body && window.bodies.push(JSON.parse(init.body)), fake(url, init))
+    return true
+  })()`)
+  await page.click('other', 'en')
+  await soon('The picker', `document.activeElement.role === 'gridcell'`)
+  const wanted = await page.see<number>(`(() => {
+    const day = [...document.querySelectorAll('[role=gridcell]:not([data-disabled])')].at(-2)
+    day.click()
+    return new Date(day.dataset.value + 'T20:00').getTime()
+  })()`)
+  await press('[role=dialog] [role=combobox]')
+  await soon('The hours', `!!document.querySelector('[role=option][aria-selected=true]')`)
+  await page.see(
+    `([...document.querySelectorAll('[role=option]')].find((e) => /^(20:00|8:00.PM)$/.test(e.innerText.trim())).click(), true)`,
+  )
+  await soon(
+    'The picked hour',
+    `/20:00|8:00/.test(document.querySelector('[role=dialog] [role=combobox]').innerText)`,
+  )
+  await page.see(`(() => {
+    const go = document.querySelector('[role=dialog] .go')
+    go.click()
+    go.click()
+    return true
+  })()`)
+  await soon('The page', `!document.querySelector('[role=dialog]')?.checkVisibility()`)
+  expect(await page.see<unknown>('window.bodies')).toEqual([{ at: wanted }])
+})
+
+it('leaves an agreed time alone when someone opens the picker and changes nothing', async () => {
+  await page.go('/duo/w4?data=worst', 'en')
+  const at = Math.ceil(Date.now() / 1_800_000) * 1_800_000 + 50 * 3_600_000
+  const agreed = { ...duo, id: 'w4', next: { at, mine: true, ok: true } }
+  await answer({ 'POST /api/duos/w4/next': {}, 'GET /api/me': { body: { ...player, duos: [agreed] } } })
+  await loadAgain()
+  await page.click(en.more, 'en')
+  await page.click('other', 'en')
+  await soon('The picker', `document.activeElement.role === 'gridcell'`)
+  await press('[role=dialog] .go')
+  await soon('The page', `!document.querySelector('[role=dialog]')?.checkVisibility()`)
+  expect(await sent('POST /api/duos/w4/next')).toBe(0)
+})
+
+it('offers a new time when the suggested one has passed', async () => {
+  await page.go('/duo/w2?data=worst', 'en')
+  const late = { ...duo, id: 'w2', next: { at: Date.now() - 3_600_000, mine: false, ok: false } }
+  await answer({ 'GET /api/me': { body: { ...player, duos: [late] } } })
+  await loadAgain()
+  await shows(en.plan.none('nina'))
+  expect(await page.see<boolean>(says(en.agree))).toBe(false)
+})
+
+it('gives the focus back when the time picker closes, also when it came from the menu', async () => {
+  const picker = `!!document.querySelector('[role=dialog][data-open] [role=grid]')`
+  const closed = `!document.querySelector('[role=dialog]')?.checkVisibility()`
+  const MENU = 'main [aria-haspopup=menu]'
+  for (const [at, clicks, back] of [
+    ['/duo/d1?data=demo', ['other'], en.other],
+    ['/duo/w4?data=worst', [en.more, 'other'], en.more],
+    ['/ask/k1?data=demo', ['other'], en.other],
+  ] as const)
+    for (const close of [() => page.view.press('Escape'), () => page.click('cancel', 'en'), pressOutside]) {
+      await page.go(at, 'en')
+      if (clicks.length > 1) await soon('The menu button', `!!document.querySelector('${MENU}')`)
+      for (const click of clicks) {
+        await page.click(click, 'en')
+        await Bun.sleep(250)
+      }
+      await soon('The picker', picker)
+      await close()
+      await soon('The page', closed)
+      await soon(
+        back,
+        `(document.activeElement.ariaLabel ?? document.activeElement.innerText) === ${JSON.stringify(back)}`,
+      )
+    }
+})
+
+it('copies the name when it opens Discord, and says so without moving anything', async () => {
+  await page.go('/duo/d2?data=demo', 'en')
+  await page.see(`(() => {
+    window.copied = []
+    navigator.clipboard.writeText = async (text) => void window.copied.push(text)
+    document.addEventListener('click', (e) => e.target.closest('a')?.target === '_blank' && e.preventDefault())
+    return true
+  })()`)
+  const before = await pageHeight()
+  await page.click('open', 'en')
+  await shows(en.copiedDiscord)
+  expect(await page.see<string[]>('window.copied')).toEqual(['leo'])
+  expect(await pageHeight()).toBe(before)
 })
 
 it('gives the focus to the answer when a message was sent', async () => {

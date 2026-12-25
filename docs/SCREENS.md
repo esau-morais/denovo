@@ -31,21 +31,25 @@ It needs `bun run dev`. It prints the path of one picture with all eight, and fa
 | Hours | `/queue`, click `Any time` | Opens from the search. A popover on a computer, a sheet on a phone. |
 | Filters | `/queue`, click `Filters` | Opens the same way: rank, role, mic, mode, platform for Overwatch, and languages with "More languages". |
 | Search results | `/queue?data=demo` | Under the switch: up to three people, the requests you sent, and "Hidden (2)". `one` shows "Nobody like that yet" and which filter to remove. |
-| Person | `/queue?data=demo`, click `Platinum 2` | One of those people: "Ask them to play" with three times, "Another time", "Hide". It stands beside the list from 1400 px, and takes its place below that. |
+| Person | `/queue?data=demo`, click `Platinum 2` | One of those people: "Ask them to play" with three times, "Another time", which opens the time picker, and "Hide". It stands beside the list from 1400 px, and takes its place below that. |
 | Hidden row | after "Hide" | The row stays where it is and says "Hidden" with "Undo", until the next search. |
 | Offer | `/queue?data=worst`, `--wait 11` | "Player found" from the switch "Find someone online": "Accept", "Skip" and the countdown, which stay on the screen while the text scrolls. After "Accept" it says "Waiting". |
 | Request | `/ask/$id`, `/ask/k1?data=demo` | "Someone wants to play with you.": "Play", "Another time", "No". |
-| Duo, playing | `/duo/$id`, `/duo/d2?data=demo` | "You and leo": how to reach them, then "Play with them again?". When a first time was agreed, it shows that instead of the question. |
+| Duo, playing | `/duo/$id`, `/duo/d2?data=demo` | "You and leo": "Open on Discord", then "Play with them again?". When a first time was agreed, it shows that instead of the question. |
 | Duo, no name yet | `/duo/w6?data=worst`, `/duo/w7?data=worst` | They hide their Discord and have not typed their in-game name, so it says "???". `w7` is the other side: "What is your Riot ID?". It is asked here and for an invite link, never before a match. |
 | Duo, rating | after that answer | "How did they play?" with words to tap. |
 | Duo, waiting | `/duo/w5?data=worst` | "Your yes is saved." |
-| Duo, kept | `/duo/d1?data=demo` | "You both said yes." and the next time: none yet, theirs (`w2`), yours (`w3`) or agreed (`w4`), the last three with `?data=worst`. |
+| Duo, kept | `/duo/d1?data=demo` | The title is the next time: one to suggest, theirs (`w2`), yours (`w3`), agreed (`w4`, and `w9` without a name yet) or now (`w8`), all but the first with `?data=worst`. Each has one filled button. "..." holds the rest: "Another time" once it is agreed, "We are playing" before it is time, "Invite a third player", "Show my Discord" and "Save image". |
 | Duo, third player | `/duo/w1?data=worst` | "invited": you decide whether a third player joins. |
 | Share link | `/share`, `/share/$duo` | "Send them this link.", or "Send this to player 3." when it is for a duo. |
 | Invite | `/i/$code` | What the other person opens: "wants to duo with you." or "invited you to a trio." `/i/nothing` shows an expired link. |
 | Sheets | `/privacy`, `/terms`, `/contact`, `/review` | Plain pages over the stage, without the disc. `/review` is for the owner. |
 | Profile | `/profile` | Your Discord name with "Hide my Discord" and the in-game names you typed, your rank in each game, "Notifications", "Sign out" and "Delete my account". A player who has not passed the age check can open it too. |
 | No such page | `/$` | Any other address leads home with the notice "That page does not exist." |
+
+"Another time" opens **the time picker** on a duo, a request and a person: a month, the hour in half hours, "Cancel" and the button that sends it. It is in the middle of the screen on a computer and a sheet on a phone.
+
+"Open on Discord" also copies their Discord name, because Discord does not promise that a profile opens for two people without a server in common. A player who hides their Discord shows a button with their in-game name instead, which copies it.
 
 "Report or block", with a flag, is at the bottom of every duo except the one for a third player. It is also on the screen that asks for your in-game name after a match. It opens a dialog over the page.
 

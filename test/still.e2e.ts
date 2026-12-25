@@ -56,11 +56,12 @@ type Click = {
 }
 const CLICKS: Click[] = [
   { name: 'another game', at: '/?data=empty', click: 'League of Legends' },
-  { name: 'copy', at: '/duo/d2?data=demo', click: 'copy' },
+  { name: 'copy the in-game name', at: '/duo/w8?data=worst', click: 'copyName' },
   { name: 'an answer that fails', at: '/duo/d2?data=demo', click: 'yes' },
   { name: 'hiding your Discord', at: '/profile?data=empty', click: 'hide', above: true },
   { name: 'report', at: '/duo/d2?data=demo', click: 'report', above: true },
-  { name: 'another time', at: '/duo/d1?data=demo', click: 'other', above: true },
+  { name: 'another time', at: '/duo/d1?data=demo', click: 'other' },
+  { name: 'another time for a request', at: '/ask/k1?data=demo', click: 'other' },
   { name: 'a name that is not complete', at: '/share', prefs: 'noName', click: 'ageGo' },
   { name: 'the first search', at: '/queue?data=empty', click: 'Search', above: '[role=switch]' },
   { name: 'the switch', at: '/queue?data=demo', click: 'Find someone online' },
@@ -87,8 +88,6 @@ const FOCUS: Focus[] = [
   { name: 'hiding a player', at: '/queue?data=demo', clicks: ['Platinum 1', 'Hide'], lands: 'p2' },
   { name: 'removing hours', ...HOURS, clicks: ['Mon to Fri', 'Add more', 'Remove these'] },
   { name: 'any time', ...HOURS, clicks: ['Mon to Fri', 'Any time'] },
-  { name: 'another time', at: '/ask/k1?data=demo', clicks: ['other'], lands: 'moving' },
-  { name: 'going back from it', at: '/ask/k1?data=demo', clicks: ['other', 'back_'], lands: 'move' },
 ]
 
 type Box = { what: string; x: number; y: number }
@@ -506,7 +505,7 @@ it('shows the whole list in a dialog, and leaves the page as it was', async () =
   await page.until('The list', `!!document.querySelector('main li button')`)
   const before = await settled('main .frame, main .go')
   await page.click('showAll', 'en')
-  await page.until('Every row', `document.querySelectorAll('[role=dialog] li').length === 25`)
+  await page.until('Every row', `document.querySelectorAll('[role=dialog] li').length === 27`)
   expect(moved(before, await settled('main .frame, main .go'))).toEqual([])
 })
 
@@ -592,6 +591,82 @@ it("draws every menu and dialog as a flat panel with a bar in the game's colour,
     }
   expect(wrong).toEqual([])
 })
+
+it('opens the time picker in the middle of the screen, and as a sheet on a phone', async () => {
+  const wrong: string[] = []
+  try {
+    for (const [width, height, touch] of [
+      [320, 568, true],
+      [390, 844, true],
+      [768, 1024, false],
+      [1440, 900, false],
+      [1920, 950, false],
+    ] as const) {
+      await page.view.cdp('Emulation.setTouchEmulationEnabled', { enabled: touch })
+      await page.resize(width, height)
+      for (const [at, clicks] of [
+        ['/duo/d1?data=demo', ['other']],
+        ['/duo/w4?data=worst', ['more', 'other']],
+        ['/ask/k1?data=demo', ['other']],
+        ['/queue?data=demo', ['Platinum 2', 'other']],
+      ] as const) {
+        await open(at)
+        for (const click of clicks) {
+          await page.click(click, 'en')
+          await Bun.sleep(250)
+        }
+        await page.until('The picker', `!!document.querySelector('[role=dialog][data-open] [role=grid]')`)
+        await Bun.sleep(300)
+        const [left, right, top, bottom, fits] = await page.see<number[]>(`(() => {
+          const panel = [...document.querySelectorAll('[role=dialog]')].find((e) => e.querySelector('[role=grid]'))
+          const { left, right, top, bottom } = panel.getBoundingClientRect()
+          const { width } = document.documentElement.getBoundingClientRect()
+          return [left, width - right, top, innerHeight - bottom, Number(panel.scrollHeight <= panel.clientHeight)].map(Math.round)
+        })()`)
+        const centred = Math.abs(left - right) <= 1 && Math.abs(top - bottom) <= 1 && left > 0 && top > 0
+        const sheet = left === 0 && right === 0 && Math.abs(bottom) <= 1 && top > 0
+        if (!(touch ? sheet : centred) || !fits)
+          wrong.push(`${at}, ${width}px: ${[left, right, top, bottom, fits]}`)
+      }
+    }
+  } finally {
+    await page.view.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
+  }
+  expect(wrong).toEqual([])
+}, 60_000)
+
+it('gives every step of a duo one main button, in one row or in one column', async () => {
+  const wrong: string[] = []
+  const steps = ['d1?data=demo', ...['w2', 'w3', 'w4', 'w8', 'w9'].map((id) => `${id}?data=worst`)]
+  for (const step of steps)
+    for (const lang of LANGS) {
+      await open(`/duo/${step}`, 'empty', lang)
+      for (const width of [320, 390, 768, 1024, 1280, 1440, 1920]) {
+        await page.resize(width, 900)
+        await settled('main .btn')
+        const { main, lines, uneven, crowded } = await page.see<{
+          main: number
+          lines: number
+          uneven: boolean
+          crowded: boolean
+        }>(`(() => {
+          const buttons = [...document.querySelectorAll('main .btn')]
+          const all = [...buttons, document.querySelector('main [aria-haspopup=menu]')].map((e) => e.getBoundingClientRect())
+          const tops = Object.values(Object.groupBy(all, (r) => Math.round(r.top)))
+          const [left, right] = [Math.min(...all.map((r) => r.left)), Math.max(...all.map((r) => r.right))]
+          return {
+            main: buttons.filter((e) => !e.classList.contains('line')).length,
+            lines: tops.length === 1 ? 1 : tops.length - buttons.length + 1,
+            crowded: all.some((r) => r.height > 60) || tops.some((row) => row.some((r, i) => i && r.left - row[i - 1].right < 11)),
+            uneven: tops.length > 1 && tops.some((row) => Math.abs(row[0].left - left) > 1 || Math.abs(row.at(-1).right - right) > 1),
+          }
+        })()`)
+        if (main !== 1 || lines !== 1 || uneven || crowded)
+          wrong.push(`${step} ${lang} ${width}px: ${JSON.stringify({ main, lines, uneven, crowded })}`)
+      }
+    }
+  expect(wrong).toEqual([])
+}, 60_000)
 
 for (const { name, at, clicks, lands } of FOCUS)
   it(`keeps the keyboard focus after a click: ${name}`, async () => {

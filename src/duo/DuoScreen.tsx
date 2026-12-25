@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
 import { useNavigate } from '@tanstack/react-router'
+import { useState } from 'react'
 import { type DuoView, UNNAMED } from '../../shared/protocol.ts'
 import { refreshMe, useMeEvery, usePlayer } from '../account/me.ts'
 import { useText } from '../i18n/index.ts'
@@ -25,6 +26,7 @@ type Props = { duo: DuoView; rating: boolean; setRating: (on: boolean) => void }
 export function DuoScreen({ duo, rating, setRating }: Props) {
   const { t } = useText()
   const navigate = useNavigate()
+  const [note, setNote] = useState('')
   const { handle } = usePlayer()
   const prefs = usePrefs()
   const me = duo.mine || handle
@@ -50,7 +52,14 @@ export function DuoScreen({ duo, rating, setRating }: Props) {
     },
   })
   const busy = change.isPending
-  const send: Send = (path, body) => change.mutateAsync({ path, body }).catch(() => {})
+  const send: Send = (path, body) => {
+    setNote('')
+    return change.mutateAsync({ path, body }).catch(() => {})
+  }
+  const say = (text: string) => {
+    if (change.isError) change.reset()
+    setNote(text)
+  }
   const rate = async (tags: string[]) => {
     if (tags.length) await send('tags', { tags })
     else await refreshMe()
@@ -61,7 +70,7 @@ export function DuoScreen({ duo, rating, setRating }: Props) {
   const end = (
     <>
       <p role="alert" className="mt-4 min-h-[1.5em] font-semibold">
-        {change.isError && (change.error.message === 'slow' ? t.slow : t.retry)}
+        {change.isError ? (change.error.message === 'slow' ? t.slow : t.retry) : note}
       </p>
       {status !== 'asked' && <Report id={duo.id} />}
     </>
@@ -84,13 +93,11 @@ export function DuoScreen({ duo, rating, setRating }: Props) {
       <Place game={game} server={server}>
         . {t.session(session)}.
       </Place>
-      <Title key={status} className="mt-2 max-w-[12ch]">
-        {status === 'kept'
-          ? t.kept
-          : status === 'asked'
-            ? t.brought(duo.via, duo.handle)
-            : t.duoWith(duo.handle)}
-      </Title>
+      {status !== 'kept' && (
+        <Title key={status} className="mt-2 max-w-[12ch]">
+          {status === 'asked' ? t.brought(duo.via, duo.handle) : t.duoWith(duo.handle)}
+        </Title>
+      )}
       {status === 'asked' && (
         <>
           <p className="mt-6 max-w-[42ch] text-lg leading-relaxed">{t.meetWhy(duo.handle)}</p>
@@ -108,7 +115,7 @@ export function DuoScreen({ duo, rating, setRating }: Props) {
           </div>
         </>
       )}
-      {status === 'playing' && <Playing duo={duo} busy={busy} send={send} />}
+      {status === 'playing' && <Playing duo={duo} busy={busy} send={send} say={say} />}
       {status === 'waiting' && (
         <>
           <p className="mt-6 max-w-[42ch] text-lg leading-relaxed">{t.waiting}</p>
@@ -117,7 +124,7 @@ export function DuoScreen({ duo, rating, setRating }: Props) {
           </Button>
         </>
       )}
-      {status === 'kept' && <Kept duo={duo} me={me} busy={busy} send={send} />}
+      {status === 'kept' && <Kept duo={duo} me={me} busy={busy} send={send} say={say} />}
       {end}
     </>
   )

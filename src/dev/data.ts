@@ -12,12 +12,13 @@ type State = keyof typeof STATES
 
 const HOUR = 3_600_000
 const LONG = 'aleksandra.wisniewska_kowalczyk9'
+const PROFILE = 'https://discord.com/users/000000000000000000'
 const duo = (id: string, handle: string, over: Partial<DuoView> = {}): DuoView => ({
   id,
   handle,
   hidden: false,
   mine: null,
-  profile: null,
+  profile: over.hidden ? null : PROFILE,
   game: 'valorant',
   server: 'br',
   session: 1,
@@ -182,6 +183,18 @@ const ME: Record<State, NonNullable<Me>> = {
       duo('w5', '4417', { game: 'tft', server: 'sea', status: 'waiting' }),
       duo('w6', UNNAMED, { hidden: true }),
       duo('w7', 'leo', { mine: '' }),
+      duo('w8', 'Wisniewska Kowal#KR1TX', {
+        ...lol,
+        status: 'kept',
+        hidden: true,
+        mine: 'Konstantin Ober#EUNE1',
+        next: { at: Date.now(), mine: true, ok: true },
+      }),
+      duo('w9', UNNAMED, {
+        status: 'kept',
+        hidden: true,
+        next: { at: Date.now() + 50 * HOUR, mine: true, ok: true },
+      }),
       ...Array.from({ length: 15 }, (_, i) => duo(`x${i}`, `player_${i}`, { ...lol, status: 'kept' })),
     ],
   },

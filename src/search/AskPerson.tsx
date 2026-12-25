@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { cn } from 'cn'
 import { ArrowLeftIcon } from 'lucide-react'
+import { useState } from 'react'
 import type { Found, Person } from '../../shared/protocol.ts'
 import { useText } from '../i18n/index.ts'
 import { api } from '../lib/api.ts'
@@ -22,7 +23,8 @@ type Props = {
 
 export function AskPerson({ person: { id, play, slots, other }, back, done, hide, gone }: Props) {
   const text = useText()
-  const { t } = text
+  const { t, when } = text
+  const [picking, setPicking] = useState(false)
   const prefs = usePrefs()
   const { game } = prefs
   const answer = useMutation({
@@ -50,7 +52,23 @@ export function AskPerson({ person: { id, play, slots, other }, back, done, hide
       <Warnings other={other} />
       <AboutPlayer other={other} />
       <h2 className="mt-6 text-xl font-bold">{t.search.askWhen}</h2>
-      <PickTime slots={slots} busy={busy} pick={(at) => answer.mutateAsync(at)} label={t.search.ask} />
+      <div className="mt-4 grid max-w-[400px] gap-3 [&_.btn]:px-3! [&_.btn]:text-base!">
+        {slots.map((at) => (
+          <Button key={at} className="btn line" disabled={busy} onClick={() => answer.mutate(at)}>
+            {when(at)}
+          </Button>
+        ))}
+        <Button className="btn line" disabled={busy} onClick={() => setPicking(true)}>
+          {t.other}
+        </Button>
+      </div>
+      <PickTime
+        open={picking}
+        close={() => setPicking(false)}
+        from={slots[0]}
+        label={t.search.ask}
+        send={(at) => answer.mutate(at)}
+      />
       <p
         role="status"
         className={cn('mt-4 max-w-[44ch] text-sm leading-relaxed', error ? 'font-bold' : 'soft')}

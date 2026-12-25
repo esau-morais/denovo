@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'bun:test'
-import { openPage, type Page, site } from '../scripts/browser.ts'
+import { LANGS, openPage, type Page, site, SIZES } from '../scripts/browser.ts'
 import type { DuoView } from '../shared/protocol.ts'
 import en from '../src/i18n/en.ts'
 import legalPt from '../src/i18n/legal.pt-BR.ts'
@@ -151,16 +151,166 @@ it('asks for the in-game name after the match, and sends it once when it is pres
   expect(await sent('POST /api/duos/w7/name')).toBe(1)
 })
 
-it('sends a report once when it is pressed twice', async () => {
+const REPORT = '/api/duos/d2/report'
+const reportOpen = `!!document.querySelector('[role=dialog][data-open] form')`
+const reportClosed = `!document.querySelector('[role=dialog]')?.checkVisibility()`
+const noteText = () => page.see<string>(`document.querySelector('textarea[name=note]').value`)
+async function openReport(reply: Answer = {}) {
   await page.go('/duo/d2?data=demo', 'en')
-  await answer({ 'POST /api/duos/d2/report': { ms: 500 } })
+  await answer({ [`POST ${REPORT}`]: reply })
   await page.click('report', 'en')
-  await press('main [role=radio], main input[type=radio]')
-  await press('main form [type=submit]')
+  await soon('The report', reportOpen)
+  await Bun.sleep(250)
+}
+const pressOutside = () => page.view.click(5, 5)
+const pageHeight = () => page.see<number>('document.documentElement.scrollHeight')
+
+it('sends a report once when it is pressed twice, with the reason and the note', async () => {
+  await openReport({ ms: 300 })
+  await page.see(`(() => {
+    const fake = window.fetch
+    window.bodies = []
+    window.fetch = (url, init) => (init?.body && window.bodies.push(JSON.parse(init.body)), fake(url, init))
+    return true
+  })()`)
+  await page.click('Cheating', 'en')
+  await write('textarea[name=note]', 'He said "wall"')
+  await page.see(`(() => {
+    const go = document.querySelector('main form [type=submit]')
+    go.click()
+    go.click()
+    return true
+  })()`)
   await Bun.sleep(100)
   await press('main form [type=submit]')
-  await Bun.sleep(800)
-  expect(await sent('POST /api/duos/d2/report')).toBe(1)
+  await page.view.press('Escape')
+  await pressOutside()
+  expect(await page.see<boolean>(reportOpen)).toBe(true)
+  await soon('The end of the report', reportClosed)
+  expect(await sent(`POST ${REPORT}`)).toBe(1)
+  expect(await page.see<unknown>('window.bodies')).toEqual([{ reason: 'cheating', note: 'He said "wall"' }])
+})
+
+it('goes home after a report, and leaves the page usable', async () => {
+  await openReport()
+  await answer({ [`POST ${REPORT}`]: {}, 'GET /api/me': { body: { ...player, duos: [] } } })
+  await page.click('Hate speech', 'en')
+  await press('main form [type=submit]')
+  await soon('The home page', `location.pathname === '/'`)
+  await Bun.sleep(300)
+  expect(await page.see<string>(`document.querySelector('[inert]')?.outerHTML.slice(0, 80) ?? ''`)).toBe('')
+  expect(await page.see<string>('getComputedStyle(document.documentElement).overflowY')).not.toBe('hidden')
+  await page.click('League of Legends', 'en')
+})
+
+it('needs a reason for a report', async () => {
+  await openReport()
+  await press('main form [type=submit]')
+  await Bun.sleep(200)
+  expect(await sent(`POST ${REPORT}`)).toBe(0)
+  expect(await page.see<boolean>(reportOpen)).toBe(true)
+})
+
+it('keeps the report and says so when it was not sent', async () => {
+  for (const [status, body, text] of [
+    [503, {}, en.retry],
+    [429, { error: 'slow' }, en.slow],
+  ] as const) {
+    await openReport({ status, body })
+    await page.click('Cheating', 'en')
+    await write('textarea[name=note]', 'half a story')
+    await press('main form [type=submit]')
+    await soon(
+      'The error',
+      `document.querySelector('[role=dialog] [role=alert]').innerText === ${JSON.stringify(text)}`,
+    )
+    expect(await noteText()).toBe('half a story')
+    expect(
+      await page.see<string>(
+        `document.querySelector('[role=dialog] [role=radio][data-checked]').closest('label').innerText`,
+      ),
+    ).toBe('Cheating')
+  }
+})
+
+it('closes a report with Escape, Cancel and a press outside, and gives the focus back', async () => {
+  const ways = [() => page.view.press('Escape'), () => page.click('cancel', 'en'), pressOutside]
+  for (const close of ways) {
+    await openReport()
+    await close()
+    await soon('The page', reportClosed)
+    expect(await focused()).toBe(`BUTTON ${en.report}`)
+  }
+})
+
+it('does not lose the text of a report to a press outside or to Escape', async () => {
+  await openReport()
+  await write('textarea[name=note]', 'half a story')
+  await pressOutside()
+  await Bun.sleep(300)
+  expect(await page.see<boolean>(reportOpen)).toBe(true)
+  expect(await noteText()).toBe('half a story')
+  await page.view.press('Escape')
+  await soon('The page', reportClosed)
+  await page.click('report', 'en')
+  await soon('The report', reportOpen)
+  expect(await noteText()).toBe('half a story')
+})
+
+it('keeps the height of the page when a report opens and closes', async () => {
+  try {
+    for (const [width, height] of [...SIZES, [568, 320]]) {
+      await page.resize(width, height)
+      await page.go('/duo/d2?data=demo', 'en')
+      const before = await pageHeight()
+      await page.click('report', 'en')
+      await soon('The report', reportOpen)
+      const during = await pageHeight()
+      await page.view.press('Escape')
+      await soon('The page', reportClosed)
+      await Bun.sleep(250)
+      expect([during, await pageHeight()]).toEqual([before, before])
+    }
+  } finally {
+    await page.resize(1440, 900)
+  }
+})
+
+it('keeps the send button of a report above the keyboard of a small phone', async () => {
+  const KEYBOARD = 260
+  await page.view.cdp('Emulation.setTouchEmulationEnabled', { enabled: true })
+  try {
+    for (const lang of LANGS) {
+      await page.see(`localStorage.setItem('lang', '${lang}') ?? true`)
+      await page.resize(320, 568)
+      await page.go('/duo/d2?data=demo', lang)
+      await page.click('report', lang)
+      await soon('The report', reportOpen)
+      await page.see(`(() => {
+        document.querySelector('textarea[name=note]').focus()
+        Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => innerHeight - ${KEYBOARD} })
+        visualViewport.dispatchEvent(new Event('resize'))
+        return true
+      })()`)
+      await Bun.sleep(400)
+      const [send, note, sideways] = await page.see<number[]>(`(() => {
+        const bottom = (s) => document.querySelector(s).getBoundingClientRect().bottom
+        const list = document.querySelector('[role=dialog] form > div')
+        const seen = Math.min(bottom('textarea[name=note]'), list.getBoundingClientRect().bottom)
+        return [
+          bottom('main form [type=submit]'),
+          seen - document.querySelector('textarea[name=note]').getBoundingClientRect().top,
+          list.scrollWidth - list.clientWidth,
+        ]
+      })()`)
+      expect(send).toBeLessThanOrEqual(568 - KEYBOARD)
+      expect(note).toBeGreaterThan(40)
+      expect(sideways).toBe(0)
+    }
+  } finally {
+    await page.view.cdp('Emulation.setTouchEmulationEnabled', { enabled: false })
+    await page.resize(1440, 900)
+  }
 })
 
 it('says so when the account could not be deleted', async () => {

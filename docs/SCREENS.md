@@ -46,6 +46,6 @@ It needs `bun run dev`. It prints the path of one picture with all eight, and fa
 | Profile | `/profile` | Your Discord name with "Hide my Discord" and the in-game names you typed, your rank in each game, "Notifications", "Sign out" and "Delete my account". A player who has not passed the age check can open it too. |
 | No such page | `/$` | Any other address leads home with the notice "That page does not exist." |
 
-"Report or block" is at the bottom of every duo except the one for a third player.
+"Report or block" is at the bottom of every duo except the one for a third player. It opens a dialog over the page.
 
 `/?login=blocked` and `/?login=failed` show two of the notices. The others need the state itself, such as a paused account.

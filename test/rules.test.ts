@@ -4,6 +4,7 @@ import { CLASH_MS, common, type Filters, pairUp, type Seeker } from '../shared/m
 import type { DuoView } from '../shared/protocol.ts'
 import { alsoFree, type Free, freeTimes, isZone, suggest, tidy, weekOf } from '../shared/time.ts'
 import { inOrder, isReadable, standsOut } from '../src/duo/status.ts'
+import { playedTogether } from '../src/home/discord.ts'
 import { guessLangs, langsFromOldPage } from '../src/player/guess.ts'
 
 const room = { game: 'valorant', server: 'br' } as const
@@ -12,6 +13,14 @@ const at = (game: Game, name: string) => {
   if (i < 0) throw new Error(name)
   return i
 }
+it('invites to Discord only after two players both said yes', () => {
+  const after = (status: DuoView['status'], session = 1) =>
+    playedTogether({ duos: [{ status, session } as DuoView] })
+  expect(playedTogether({ duos: [] })).toBe(false)
+  expect([after('asked'), after('playing'), after('waiting')]).toEqual([false, false, false])
+  expect([after('kept'), after('playing', 2)]).toEqual([true, true])
+})
+
 const seeker = (id: string, rank: string, over: Partial<Seeker> = {}): Seeker => ({
   id,
   mode: 'ranked',

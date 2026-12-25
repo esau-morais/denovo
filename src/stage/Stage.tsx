@@ -6,6 +6,8 @@ import { useConfig, useMe, useMeEvery } from '../account/me.ts'
 import { subscribe, useNotify } from '../account/push.ts'
 import { Piece } from '../disc/Piece.tsx'
 import { standsOut } from '../duo/status.ts'
+import { DISCORD_URL } from '../home/discord.ts'
+import { DiscordInvite } from '../home/DiscordInvite.tsx'
 import { Question, type Said } from '../home/Question.tsx'
 import { useText } from '../i18n/index.ts'
 import { usePrefs } from '../player/prefs.ts'
@@ -47,6 +49,7 @@ export function Stage() {
   return (
     <div className="stage min-h-dvh">
       <Scene game={game} centred={centred} />
+      {DISCORD_URL && home && me?.adult && <DiscordInvite duos={me.duos} />}
       <Header />
       <main
         className={cn(

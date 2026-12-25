@@ -32,6 +32,7 @@ Files are grouped by what they are for, not by what kind of file they are. [SCRE
 - **A colour.** `index.html`. The colours are there because the first paint needs them.
 - **A text or a language.** `src/i18n`. To add a language, copy `en.ts` and `legal.en.ts`, translate them, and add a line to `UI_LANGS` in `index.ts`. The type check fails on a missing entry, and `test/i18n.test.ts` on an ignored argument. For Russian, Polish or Arabic, pick the plural with `Intl.PluralRules`. Archivo has no Cyrillic, Arabic or Korean letters, so those need another font.
 - **A choice that the browser remembers.** `src/player/prefs.ts`.
+- **The Discord server.** `DISCORD_URL` in `src/home/discord.ts`. While it is empty, nobody sees the invite or the link in the footer. The same file remembers in the browser who closed or used the invite. When you fill it in, add the invite to the browser storage part of both privacy texts. A test fails without it.
 - **A reason to send someone back home.** `src/stage/problem.ts`, and its text in `src/i18n`.
 - **A matching rule or weight.** `shared/match.ts`. `shared/time.ts` turns two players' hours into times they can both play. `shared/words.ts` finds the ranks, roles, mic, mode and platform in a sentence, and `shared/sayWeek.ts` the days and hours. The same file takes out what we never match on, so the worker does not save it as a wish. The tags players pick about each other after a game are `SAID` in `shared/protocol.ts`.
 

@@ -1,5 +1,6 @@
 import { expect, it } from 'bun:test'
 import { GAMES } from '../shared/games.ts'
+import { DISCORD_URL } from '../src/home/discord.ts'
 import en from '../src/i18n/en.ts'
 import legalEn from '../src/i18n/legal.en.ts'
 import legalPt from '../src/i18n/legal.pt-BR.ts'
@@ -50,6 +51,12 @@ const texts = (x: unknown): string[] => {
   if (typeof x === 'function') return [String(x)]
   return typeof x === 'object' && x ? Object.values(x).flatMap(texts) : []
 }
+it('says on the privacy page that the browser remembers the answer to the Discord invite', () => {
+  if (!DISCORD_URL) return
+  for (const legal of [legalEn, legalPt])
+    expect(texts(legal).join()).toMatch(/invite to our Discord|convite do nosso Discord/)
+})
+
 const BANNED = {
   'the disc is not money, because Riot forbids crypto': /\b(coins?|tokens?|crypto|moedas?|fichas?|cripto)\b/i,
   'two players decide after every game, not after three':

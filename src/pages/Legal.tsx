@@ -33,7 +33,7 @@ export function Legal({ page }: { page: 'privacy' | 'terms' }) {
               </p>
             </section>
           ))}
-          <p className="mt-12 text-xs leading-relaxed">{LEGAL}</p>
+          <p className="mt-12 text-xs leading-relaxed italic">{LEGAL}</p>
         </>
       )}
     </Sheet>

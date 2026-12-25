@@ -16,7 +16,7 @@ const plain = (t: Messages, title: string, parts: string[]) => `<noscript>
         <h1 class="wide mt-12" style="font-size: 40px">${esc(title)}</h1>
         ${parts.join('\n        ')}
         <nav class="mt-12 flex flex-wrap gap-x-7">${link(t, '/', 'denovo')} ${link(t, '/privacy', t.privacy)} ${link(t, '/terms', t.terms)} ${link(t, '/contact', t.contact)}</nav>
-        <p class="mt-6 text-xs leading-relaxed">${esc(LEGAL)}</p>
+        <p class="mt-6 text-xs leading-relaxed italic">${esc(LEGAL)}</p>
       </main>
     </noscript>`
 

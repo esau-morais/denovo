@@ -1,7 +1,9 @@
 import { expect, it } from 'bun:test'
 import { canQueue, type Game, GAMES, type Lang, type Mode } from '../shared/games.ts'
 import { CLASH_MS, common, type Filters, pairUp, type Seeker } from '../shared/match.ts'
+import type { DuoView } from '../shared/protocol.ts'
 import { alsoFree, type Free, freeTimes, isZone, suggest, tidy, weekOf } from '../shared/time.ts'
+import { inOrder, isReadable, standsOut } from '../src/duo/status.ts'
 import { guessLangs, langsFromOldPage } from '../src/player/guess.ts'
 
 const room = { game: 'valorant', server: 'br' } as const
@@ -320,4 +322,50 @@ it('keeps the one language that someone picked on the old page', () => {
   expect(kept('en', 'pt-BR')).toEqual(['en'])
   expect(kept('en', 'en-US')).toEqual(['en'])
   expect(kept('pt', 'fr-FR', 'na')).toEqual(['pt'])
+})
+
+const duo = (id: string, status: DuoView['status'], next: DuoView['next'] = null): DuoView => ({
+  id,
+  handle: id,
+  hidden: false,
+  mine: null,
+  profile: null,
+  game: 'valorant',
+  server: 'br',
+  session: 1,
+  status,
+  via: null,
+  next,
+})
+const inHours = (h: number, over: { mine: boolean; ok: boolean }) => ({ at: Date.now() + h * HOUR, ...over })
+
+it('puts the duos that need an answer first, then the agreed games by time', () => {
+  const duos = [
+    duo('pick', 'kept'),
+    duo('later', 'kept', inHours(50, { mine: true, ok: true })),
+    duo('waiting', 'waiting', inHours(-3, { mine: true, ok: true })),
+    duo('again', 'playing'),
+    duo('yours', 'kept', inHours(5, { mine: true, ok: false })),
+    duo('soon', 'playing', inHours(4, { mine: false, ok: true })),
+    duo('theirs', 'kept', inHours(5, { mine: false, ok: false })),
+    duo('now', 'kept', inHours(0, { mine: true, ok: true })),
+    duo('third', 'asked'),
+  ]
+  expect(inOrder(duos).map((d) => d.id)).toEqual([
+    'again',
+    'theirs',
+    'now',
+    'third',
+    'soon',
+    'later',
+    'pick',
+    'waiting',
+    'yours',
+  ])
+  expect(duos.filter(standsOut).map((d) => d.id)).toEqual(['again', 'theirs', 'now', 'third'])
+})
+
+it('describes a player whose name has no letter or number', () => {
+  expect(['???', '_____________', '._.'].filter(isReadable)).toEqual([])
+  expect(['4417', 'jo', '_л_'].filter(isReadable)).toHaveLength(3)
 })

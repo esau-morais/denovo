@@ -24,7 +24,7 @@ It needs `bun run dev`. It prints the path of one picture with all eight, and fa
 | Home | `/` | The setup form: game, server, mic, mode, role. "Find a duo", "Invite someone you just played with". The footer. |
 | Public pages in Portuguese | `/pt`, `/pt/privacy`, `/pt/terms`, `/pt/contact` | The address decides the language of a public page, and the language switch opens the other address. `/` leads to `/pt` when Portuguese was picked, or when nothing was picked and the browser is in Portuguese. |
 | Home, signed out | `/`, `--out` | The button says "Continue with Discord", and "Hide my Discord" stands under it. Below the form come the question "Play with them again?", which sends nothing, and the FAQ "Before you sign in". |
-| Home with plans | `/?data=demo` | "Your duos and searches" stands above the form, one row each. A row that waits for you is filled. A search has a bin that deletes it. |
+| Home with plans | `/?data=demo` | "Your duos and searches" stands above the form: three rows on a phone, four on a computer, and "Show all" opens the rest in a dialog. Rows that wait for your answer come first, in the colour of the game with a filled arrow. A search has a bin that deletes it. |
 | Age check | `/`, `--as new-kai` | "When were you born?" takes the place of every screen until it is answered. |
 | Search | `/queue?data=empty` | "Who do you want to play with?": your rank, which opens your profile, the sentence with "Search" inside it, your hours, your filters, and the switch "Find someone online". "What is your rank?" comes first when it is missing. |
 | Hours | `/queue`, click `Any time` | Opens from the search. A popover on a computer, a sheet on a phone. |

@@ -11,7 +11,7 @@ function Box({ alert, appeal, children }: { alert?: boolean; appeal: boolean; ch
   return (
     <p
       role={alert ? 'alert' : undefined}
-      className="mb-6 max-w-md rounded-md bg-(--fg) px-4 py-3 text-sm font-semibold text-(--on)"
+      className="mb-6 rounded-md bg-(--fg) px-4 py-3 text-sm font-semibold text-(--on)"
     >
       {children}
       {appeal && (

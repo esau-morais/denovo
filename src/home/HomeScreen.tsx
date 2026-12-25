@@ -35,9 +35,12 @@ export function HomeScreen() {
     <div>
       <Notice />
       {busy && <Plans me={me} />}
-      <Title quiet size={busy ? 'min(54px, 8cqw)' : 'min(88px, 10dvh, 13.6cqw)'}>
-        <span className="block whitespace-nowrap">{lines[0]} </span>
-        <span className="block whitespace-nowrap">{lines[1]}</span>
+      <Title quiet size={busy ? '7.4cqw' : 'min(88px, 10dvh, 13.6cqw)'}>
+        {(busy ? [t.h1] : lines).map((line) => (
+          <span key={line} className="block whitespace-nowrap">
+            {line}{' '}
+          </span>
+        ))}
       </Title>
       {!busy && (
         <p className="mt-[clamp(10px,2dvh,20px)] max-w-[44ch] text-base leading-relaxed text-pretty">

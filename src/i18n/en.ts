@@ -168,6 +168,9 @@ const en = {
     `Accept to play as three. ${h} sees your name only if you accept. If you say no, we do not tell them.`,
   meet: 'Accept',
   duos: 'Your duos and searches',
+  showAll: 'Show all',
+  close: 'Close',
+  unnamed: 'Unnamed player',
   st: {
     asked: 'Wants to join you',
     answer: 'Play again?',
@@ -251,6 +254,7 @@ const en = {
     many: "That's the most people you can ask at once. Ask again when one leaves your list.",
     badTime: 'Pick a time at least 30 minutes from now.',
     row: 'Someone wants to play',
+    sent: 'You asked someone to play',
     theyAsk: 'Someone wants to play with you.',
     yes: 'Accept',
     noHow: "If you say no, they won't know. If you accept, you both see how to add each other.",

@@ -5,7 +5,7 @@ import { AgeCheck } from '../account/AgeCheck.tsx'
 import { useConfig, useMe, useMeEvery } from '../account/me.ts'
 import { subscribe, useNotify } from '../account/push.ts'
 import { Piece } from '../disc/Piece.tsx'
-import { needsYou } from '../duo/status.ts'
+import { standsOut } from '../duo/status.ts'
 import { Question, type Said } from '../home/Question.tsx'
 import { useText } from '../i18n/index.ts'
 import { usePrefs } from '../player/prefs.ts'
@@ -34,7 +34,7 @@ export function Stage() {
     if (signedIn && notify === 'on') subscribe(push)
   }, [signedIn, notify, push])
 
-  const todo = me ? me.duos.filter(needsYou).length + me.asks.filter((k) => k.turn).length : 0
+  const todo = me ? me.duos.filter(standsOut).length + me.asks.filter((k) => k.turn).length : 0
   useEffect(() => {
     const mark = show.tabMark ?? (todo || '')
     document.title = `${mark && `(${mark}) `}${show.tabTitle ? `${show.tabTitle} | denovo` : home ? t.title : 'denovo'}`

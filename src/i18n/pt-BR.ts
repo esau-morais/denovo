@@ -177,6 +177,9 @@ const pt: Messages = {
     `Aceite para jogar em trio. ${h} só vê seu nome se você aceitar. Se disser não, a pessoa não fica sabendo.`,
   meet: 'Aceitar',
   duos: 'Seus duos e buscas',
+  showAll: 'Ver tudo',
+  close: 'Fechar',
+  unnamed: 'Duo sem nome',
   st: {
     asked: 'Quer jogar com você',
     answer: 'Jogar de novo?',
@@ -260,6 +263,7 @@ const pt: Messages = {
     many: 'Você já chamou o máximo de gente por vez. Chame de novo quando alguém sair da sua lista.',
     badTime: 'Escolha um horário daqui a pelo menos 30 minutos.',
     row: 'Chamaram você',
+    sent: 'Você chamou alguém',
     theyAsk: 'Chamaram você para jogar.',
     yes: 'Aceitar',
     noHow: 'Se disser não, a pessoa não fica sabendo. Se aceitar, os dois veem como se adicionar.',

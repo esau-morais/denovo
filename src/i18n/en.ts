@@ -128,6 +128,8 @@ const en = {
   share: 'Save image',
   shareLine: 'I found my duo.',
   report: 'Report or block',
+  reportWhy:
+    'This also blocks them, so you two will not be matched again. They are not told who reported them.',
   reasons: {
     harassment: 'Harassment',
     hate: 'Hate speech',

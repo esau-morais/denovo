@@ -110,7 +110,7 @@ export function DuoScreen({ duo, rating, setRating }: Props) {
       <p role="alert" className="mt-4 min-h-[1.5em] font-semibold">
         {change.isError && (change.error.message === 'slow' ? t.slow : t.retry)}
       </p>
-      {status !== 'asked' && <Report busy={busy} send={send} />}
+      {status !== 'asked' && <Report id={duo.id} />}
     </>
   )
 }

@@ -138,6 +138,8 @@ const pt: Messages = {
   share: 'Salvar imagem',
   shareLine: 'Achei meu duo.',
   report: 'Denunciar ou bloquear',
+  reportWhy:
+    'Isso também bloqueia a pessoa, então vocês não caem juntos de novo. Ela não fica sabendo quem denunciou.',
   reasons: {
     harassment: 'Assédio',
     hate: 'Discurso de ódio',

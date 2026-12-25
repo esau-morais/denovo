@@ -1,9 +1,7 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute, Navigate } from '@tanstack/react-router'
 import { pageMissing } from '../stage/problem.ts'
 
 export const Route = createFileRoute('/$')({
-  beforeLoad: () => {
-    pageMissing()
-    throw redirect({ to: '/', replace: true })
-  },
+  beforeLoad: () => pageMissing(),
+  component: () => <Navigate to="/" replace />,
 })

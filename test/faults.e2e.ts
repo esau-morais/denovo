@@ -3,6 +3,7 @@ import { LANGS, openPage, type Page, site, SIZES } from '../scripts/browser.ts'
 import type { DuoView } from '../shared/protocol.ts'
 import en from '../src/i18n/en.ts'
 import legalPt from '../src/i18n/legal.pt-BR.ts'
+import pt from '../src/i18n/pt-BR.ts'
 
 let page: Page
 beforeAll(async () => {
@@ -500,6 +501,22 @@ it('reads the language of a public page from its address, and keeps the one you 
   await saveLang(null)
   await page.go('/', 'pt-BR')
   await inLanguage('/pt', 'pt-BR')
+})
+
+it('leads any wrong address home and says that the page does not exist', async () => {
+  for (const [lang, home, text] of [
+    ['en', '/', en.noPage],
+    ['pt-BR', '/pt', pt.noPage],
+  ] as const) {
+    await saveLang(lang)
+    await page.go('/zzz', lang)
+    await inLanguage(home, lang)
+    await soon(
+      'The notice',
+      `document.querySelector('main [role=alert]')?.innerText === ${JSON.stringify(text)}`,
+    )
+    expect(await heading()).toBe(lang === 'en' ? en.h1 : pt.h1)
+  }
 })
 
 it('opens the same public page in the other language and keeps what you chose', async () => {

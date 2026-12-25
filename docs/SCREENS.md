@@ -32,7 +32,7 @@ It needs `bun run dev`. It prints the path of one picture with all eight, and fa
 | Search results | `/queue?data=demo` | Under the switch: up to three people, the requests you sent, and "Hidden (2)". `one` shows "Nobody like that yet" and which filter to remove. |
 | Person | `/queue?data=demo`, click `Platinum 2` | One of those people: "Ask them to play" with three times, "Another time", "Hide". It stands beside the list from 1400 px, and takes its place below that. |
 | Hidden row | after "Hide" | The row stays where it is and says "Hidden" with "Undo", until the next search. |
-| Offer | `/queue?data=worst`, `--wait 11` | "Player found" from the switch "Find someone online": "Accept", "Skip" and the countdown. After "Accept" it says "Waiting". |
+| Offer | `/queue?data=worst`, `--wait 11` | "Player found" from the switch "Find someone online": "Accept", "Skip" and the countdown, which stay on the screen while the text scrolls. After "Accept" it says "Waiting". |
 | Request | `/ask/$id`, `/ask/k1?data=demo` | "Someone wants to play with you.": "Play", "Another time", "No". |
 | Duo, playing | `/duo/$id`, `/duo/d2?data=demo` | "You and leo": how to reach them, then "Play with them again?". When a first time was agreed, it shows that instead of the question. |
 | Duo, no name yet | `/duo/w6?data=worst`, `/duo/w7?data=worst` | They hide their Discord and have not typed their in-game name, so it says "???". `w7` is the other side: "What is your Riot ID?". It is asked here and for an invite link, never before a match. |

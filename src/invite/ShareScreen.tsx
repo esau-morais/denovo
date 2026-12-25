@@ -35,6 +35,7 @@ function ShareLink({ id, pair }: { id?: string; pair?: DuoView }) {
   const prefs = usePrefs()
   const fail = useFail()
   const { game, server } = pair ?? prefs
+  const [changing, setChanging] = useState(false)
   const wanted = { game, server, duo: id, name: hiddenName(prefs, game) }
   const { data: link = '' } = useQuery({
     queryKey: ['own invite', wanted],
@@ -48,6 +49,10 @@ function ShareLink({ id, pair }: { id?: string; pair?: DuoView }) {
     },
     gcTime: 0,
   })
+  if (changing) {
+    const close = () => setChanging(false)
+    return <AskName game={game} server={server} back={close} done={close} />
+  }
   return (
     <>
       <Place game={game} server={server} />
@@ -67,7 +72,7 @@ function ShareLink({ id, pair }: { id?: string; pair?: DuoView }) {
       <p role="status" className="mt-5 max-w-[42ch] text-base leading-relaxed">
         {pair ? t.trioReady(pair.handle, t.trioMode[game]) : t.invReady}
       </p>
-      <SeenAs game={game} />
+      <SeenAs game={game} change={() => setChanging(true)} />
     </>
   )
 }

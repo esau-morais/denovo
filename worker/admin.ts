@@ -6,7 +6,7 @@ import { addAll, middleware, params, route } from 'effect/http/HttpRouter'
 import { jsonUnsafe as json } from 'effect/http/HttpServerResponse'
 import * as Layer from 'effect/Layer'
 import * as Schema from 'effect/Schema'
-import type { AdminView } from '../shared/protocol.ts'
+import { type AdminView, URGENT_CONTACT } from '../shared/protocol.ts'
 import { player } from './auth.ts'
 import { db, includes } from './db.ts'
 import { bodyOf, ok, Refused } from './http.ts'
@@ -103,7 +103,7 @@ async function view(): Promise<AdminView> {
       .from(messages)
       .leftJoin(users, eq(users.id, messages.user_id))
       .where(eq(messages.done, false))
-      .orderBy(messages.created_at)
+      .orderBy(desc(eq(messages.kind, URGENT_CONTACT)), messages.created_at)
       .limit(100),
     db
       .select({ id: users.id, handle: users.handle, at: sql<number>`${users.banned_at}` })

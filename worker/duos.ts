@@ -12,10 +12,10 @@ import { count } from './count.ts'
 import { db, includes, newId, partner } from './db.ts'
 import { bodyOf, inBackground, ok, Refused } from './http.ts'
 import { dismissedBefore } from './people.ts'
-import { tell } from './push.ts'
+import { alertOwner, tell } from './push.ts'
 import { answers, duos, invites, reports, users } from './schema.ts'
 import { endSearches } from './search.ts'
-import { sortForReview } from './triage.ts'
+import { isAlwaysUrgent, sortForReview } from './triage.ts'
 
 const MINUTE = 60_000
 const DAY = 1440 * MINUTE
@@ -502,6 +502,7 @@ export const duoRoutes = addAll([
             target,
             reason,
             note: text,
+            urgent: Number(isAlwaysUrgent(reason)),
             created_at: now,
             repeat: dismissedBefore({ reporter: uid, target }),
           }),
@@ -529,15 +530,18 @@ export const duoRoutes = addAll([
             }),
         ]),
       )
+      if (isAlwaysUrgent(reason)) yield* inBackground(alertOwner)
       yield* inBackground(
-        Effect.flatMap(sortForReview(reason, text), ({ category, urgent }) =>
-          Effect.promise(async () =>
+        Effect.gen(function* () {
+          const { category, urgent } = yield* sortForReview(reason, text)
+          yield* Effect.promise(async () =>
             db
               .update(reports)
               .set({ triage: category, urgent: Number(urgent) })
               .where(eq(reports.id, id)),
-          ),
-        ),
+          )
+          if (urgent && !isAlwaysUrgent(reason)) yield* alertOwner
+        }),
       )
       return ok
     }),

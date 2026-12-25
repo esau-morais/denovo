@@ -127,6 +127,7 @@ export type Me = {
 
 export const CONTACT_KINDS = ['privacy', 'appeal', 'minor', 'other'] as const
 export type ContactKind = (typeof CONTACT_KINDS)[number]
+export const URGENT_CONTACT: ContactKind = 'minor'
 
 export type AdminView = {
   reports: {

@@ -5,6 +5,7 @@ const TEXT = {
     yes: (g, w) => ['They said yes', `${g}, ${w}`],
     fit: (g) => [`Someone new fits your ${g} search`, ''],
     soon: (g, w) => [`You play ${g} soon`, w],
+    review: (n) => [n === 1 ? 'Urgent report waiting' : `${n} urgent reports waiting`, ''],
     none: ['denovo', 'Something new for you'],
   },
   'pt-BR': {
@@ -13,6 +14,7 @@ const TEXT = {
     yes: (g, w) => ['A pessoa aceitou', `${g}, ${w}`],
     fit: (g) => [`Alguém novo combina com sua busca de ${g}`, ''],
     soon: (g, w) => [`Seu jogo de ${g} é daqui a pouco`, w],
+    review: (n) => [n === 1 ? 'Denúncia urgente esperando' : `${n} denúncias urgentes esperando`, ''],
     none: ['denovo', 'Tem novidade para você'],
   },
 }
@@ -46,13 +48,18 @@ self.addEventListener('push', (e) =>
             minute: '2-digit',
           }).format(note.at)
         : ''
-      const [title, body] =
-        note && TEXT[lang][note.k] ? TEXT[lang][note.k](GAME[note.game], at) : TEXT[lang].none
+      const review = note?.k === 'review'
+      const [title, body] = review
+        ? TEXT[lang].review(note.n)
+        : note && TEXT[lang][note.k]
+          ? TEXT[lang][note.k](GAME[note.game], at)
+          : TEXT[lang].none
       await self.registration.showNotification(title, {
         body,
         icon: '/icon.svg',
-        tag: `${note?.k}${note?.game}`,
-        data: note?.k === 'fit' ? '/queue' : '/',
+        tag: review ? 'review' : `${note?.k}${note?.game}`,
+        renotify: review,
+        data: review ? '/review' : note?.k === 'fit' ? '/queue' : '/',
       })
     })(),
   ),
@@ -61,8 +68,10 @@ self.addEventListener('notificationclick', (e) => {
   e.notification.close()
   e.waitUntil(
     (async () => {
-      const [open] = await self.clients.matchAll({ type: 'window' })
-      if (!open) return self.clients.openWindow(e.notification.data)
+      const to = e.notification.data
+      const windows = await self.clients.matchAll({ type: 'window' })
+      const open = to === '/review' ? windows.find((w) => new URL(w.url).pathname === to) : windows[0]
+      if (!open) return self.clients.openWindow(to)
       await open.focus()
     })(),
   )

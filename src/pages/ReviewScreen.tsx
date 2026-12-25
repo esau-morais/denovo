@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { cn } from 'cn'
 import type { ReactNode } from 'react'
-import type { AdminView } from '../../shared/protocol.ts'
+import { type AdminView, URGENT_CONTACT } from '../../shared/protocol.ts'
+import { useConfig } from '../account/me.ts'
+import { askToNotify, subscribe, useNotify, whereToAllow } from '../account/push.ts'
 import { useText } from '../i18n/index.ts'
 import { api } from '../lib/api.ts'
 import { Button } from '../ui/Button.tsx'
@@ -79,6 +82,7 @@ function Message({ message: m, act }: { message: AdminView['messages'][number]; 
   return (
     <li className="border-b-2 border-(--hair) py-5">
       <p className="font-bold">
+        {m.kind === URGENT_CONTACT ? 'Urgent. ' : ''}
         {m.kind}, {when(m.at)}
         {m.handle ? `, signed in as ${m.handle}` : ''}
       </p>
@@ -93,6 +97,47 @@ function Message({ message: m, act }: { message: AdminView['messages'][number]; 
   )
 }
 
+function Alerts() {
+  const { t } = useText()
+  const notify = useNotify()
+  const key = useConfig()?.push
+  const { data: subscribed, refetch } = useQuery({
+    queryKey: ['alerts', notify, key],
+    queryFn: () => subscribe(key),
+    enabled: key !== undefined && notify === 'on',
+    staleTime: 0,
+    gcTime: 0,
+  })
+  const on = notify === 'on' && subscribed
+  const turnOn = async () => {
+    await askToNotify()
+    if (notify === 'on') await refetch()
+  }
+  return (
+    <div className="mt-6 min-h-21 text-base">
+      {on === true && <p role="status">This browser tells you about urgent reports.</p>}
+      {on === false && (
+        <>
+          <p role="status" className="font-bold">
+            Notifications are off in this browser.
+          </p>
+          {notify === 'blocked' ? (
+            <p>{t.profile.blocked[whereToAllow()]}</p>
+          ) : notify === 'none' ? (
+            <p>
+              This browser cannot show them. An iPhone needs iOS 26 and denovo opened from the Home Screen.
+            </p>
+          ) : (
+            <Button className={cn(BUTTON, 'mt-3')} onClick={turnOn}>
+              Turn on
+            </Button>
+          )}
+        </>
+      )}
+    </div>
+  )
+}
+
 export function ReviewScreen() {
   const queries = useQueryClient()
   const { data, isError } = useQuery({
@@ -100,6 +145,7 @@ export function ReviewScreen() {
     queryFn: () => api<AdminView>('/admin'),
     staleTime: 0,
     gcTime: 0,
+    refetchOnWindowFocus: true,
   })
   const send = useMutation({
     mutationFn: ({ path, body = {} }: { path: string; body?: object }) => api(`/admin/${path}`, body),
@@ -119,6 +165,7 @@ export function ReviewScreen() {
       <p className="mt-4 text-base">
         {stats.users} accounts. In the last 7 days: {stats.pairs} pairs, {stats.kept} where both said yes.
       </p>
+      <Alerts />
       <p role="alert" className="font-bold">
         {send.error && 'That did not work. Try again.'}
       </p>

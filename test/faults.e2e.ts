@@ -434,7 +434,8 @@ it('gives the focus to the answer when a message was sent', async () => {
 it('asks for a message in the page when it is empty, and moves nothing', async () => {
   await page.go('/contact', 'en')
   await answer({ 'POST /api/contact': {} })
-  const error = `document.querySelector('form textarea').ariaDescribedByElements?.[0]?.innerText ?? ''`
+  const error = `(document.querySelector('form textarea').getAttribute('aria-describedby') ?? '')
+    .split(' ').map((id) => document.getElementById(id)?.innerText ?? '').join('')`
   const replyTop = () => page.see<number>(`document.querySelector('input[name=reply]').offsetTop`)
   const before = await replyTop()
   for (const text of ['', '   ']) {

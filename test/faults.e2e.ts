@@ -601,6 +601,8 @@ it('draws the disc again after the browser took its graphics away', async () => 
 
 it('keeps a player signed in when the first requests for the account fail', async () => {
   await page.signIn('shot')
+  await page.go('/', 'en')
+  await page.until('The memory of this tab', `!!sessionStorage.home`)
   const urls = ['*/api/me?from=*']
   await page.view.cdp('Network.enable')
   await page.view.cdp('Network.setBlockedURLs', { urls })

@@ -189,6 +189,7 @@ const pt: Messages = {
   showAll: 'Ver tudo',
   close: 'Fechar',
   unnamed: 'Duo sem nome',
+  noPlans: 'Nada por aqui agora.',
   st: {
     asked: 'Quer jogar com você',
     answer: 'Jogar de novo?',

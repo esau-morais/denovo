@@ -180,6 +180,7 @@ const en = {
   showAll: 'Show all',
   close: 'Close',
   unnamed: 'Unnamed player',
+  noPlans: 'Nothing here right now.',
   st: {
     asked: 'Wants to join you',
     answer: 'Play again?',

@@ -37,6 +37,14 @@ function read(): Saved {
   }
 }
 
+export function hasPrefs() {
+  try {
+    return localStorage.getItem(KEY) !== null
+  } catch {
+    return false
+  }
+}
+
 function expand({ by, langs, lang, ...shared }: Saved): Prefs {
   const { game } = shared
   const { roles } = GAMES[game]

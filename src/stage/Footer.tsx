@@ -42,7 +42,7 @@ export function Footer() {
             {t.contact}
           </Link>
         </nav>
-        <p className="mt-6 max-w-[90ch] text-xs leading-relaxed text-(--soft)">{LEGAL}</p>
+        <p className="mt-6 max-w-[90ch] text-xs leading-relaxed text-(--soft) italic">{LEGAL}</p>
       </div>
     </footer>
   )

@@ -2,7 +2,7 @@ type Page = [title: string, sections: [heading: string, body: string][]]
 export type Pages = { updated: string; privacy: Page; terms: Page }
 
 const en: Pages = {
-  updated: 'Last updated 24 December 2026.',
+  updated: 'Last updated 25 December 2026.',
   privacy: [
     'Privacy',
     [
@@ -44,7 +44,7 @@ const en: Pages = {
       ],
       [
         'Deleting your account',
-        '"Delete my account", in your profile, removes your account, searches, requests, pairs, answers, invites and the reports you sent. One kind stays: a report that a player may be under 18, if no person has reviewed it yet. We keep it until someone does, and then as long as other reports, without your account details. Reports others sent about you stay for up to 12 months, without your account details. If we close denovo, we delete the data unless a law makes us keep it.',
+        '"Delete my account", in your profile, removes your account, searches, requests, pairs, answers, invites and the reports you sent. Two kinds stay, without your account details: a report that a player may be under 18, if no person has reviewed it yet, and a report we marked as evidence. We keep the first until someone reviews it, and then as long as other reports. The second has no set end date. Reports others sent about you stay for up to 12 months, without your account details. If we close denovo, we delete the data unless a law makes us keep it.',
       ],
       [
         'Your rights',

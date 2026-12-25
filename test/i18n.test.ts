@@ -57,6 +57,11 @@ it('says on the privacy page that the browser remembers the answer to the Discor
     expect(texts(legal).join()).toMatch(/invite to our Discord|convite do nosso Discord/)
 })
 
+it('says on the privacy page that a report marked as evidence stays when its sender deletes the account', () => {
+  expect(texts(legalEn.privacy).join()).toMatch(/Two kinds stay.*marked as evidence/)
+  expect(texts(legalPt.privacy).join()).toMatch(/Dois tipos ficam.*marcamos como prova/)
+})
+
 const BANNED = {
   'the disc is not money, because Riot forbids crypto': /\b(coins?|tokens?|crypto|moedas?|fichas?|cripto)\b/i,
   'two players decide after every game, not after three':

@@ -414,3 +414,80 @@ body {
     animation: none;
   }
 }
+
+.discord-invite {
+  top: 8px;
+}
+.discord-invite .pill {
+  box-shadow: 0 10px 28px -8px rgb(0 0 0 / 0.6);
+}
+.discord-invite .join > span {
+  transition: background-color 120ms ease-out;
+}
+@media (hover: hover) {
+  .discord-invite .join:hover > span {
+    background: color-mix(in srgb, var(--title) 85%, var(--fg));
+  }
+}
+.discord-invite .join:active > span {
+  background: var(--fg);
+  color: var(--on);
+}
+.discord-invite .join:focus-visible {
+  outline: none;
+}
+.discord-invite .join:focus-visible > span {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+@media (width < 64rem) {
+  .discord-invite ~ header {
+    top: 56px;
+  }
+  .discord-invite ~ main {
+    padding-top: 56px;
+  }
+}
+@media (width < 48rem) {
+  .discord-invite ~ main .piece {
+    width: calc(min(56vw, 27dvh) - 56px);
+  }
+  .stage:has(> .discord-invite) .scene {
+    top: 56px;
+    height: calc(12px + min(56vw, 27dvh) * 1.02 - 56px);
+  }
+}
+@media (48rem <= width < 64rem) {
+  .discord-invite ~ header {
+    padding-top: 8px;
+  }
+  .discord-invite ~ main .piece {
+    top: 56px;
+    height: calc(100dvh - 56px);
+  }
+  .discord-invite ~ main > section {
+    min-height: calc(100dvh - 56px);
+    padding-top: 24px;
+  }
+}
+@media (48rem <= width < 64rem) and (height < 56rem) {
+  .discord-invite ~ main > section:has(#plans) {
+    padding-top: 44px;
+  }
+  .discord-invite ~ main div:has(> div > #plans) {
+    margin-bottom: 12px;
+  }
+}
+@media (width >= 64rem) {
+  .discord-invite {
+    top: 10px;
+  }
+  .discord-invite ~ header a.link[href*="/profile"] > span {
+    max-width: 160px;
+  }
+}
+@media (64rem <= width < 90rem) {
+  .discord-invite:has(~ header a[href*="/review"]) {
+    margin-left: 160px;
+  }
+}

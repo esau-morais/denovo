@@ -28,7 +28,7 @@ const en: Pages = {
       ],
       [
         'Automatic steps',
-        'The matching is automatic. The filters you both set decide who can appear. The order depends on rank, times, mic, language, what each of you asked for, what past duos said and how many requests a player already received. You can ask a person to look at a result at /contact.\nIf three different players we matched you with report you within 30 days, your access to the queue and searches pauses by itself. It also pauses after one report that you may be under 18. You can ask a person to review it at /contact.\nIf a report has text, we hide links, emails, phone numbers, handles and Riot IDs that we can detect. Some details, such as names, can get through. An AI model running on Cloudflare then helps order the review list. A person makes the decisions.',
+        'The matching is automatic. The filters you both set decide who can appear. The order depends on rank, times, mic, language, what each of you asked for, what past duos said and how many requests a player already received. You can ask a person to look at a result at /contact.\nIf three different players we matched you with report you within 30 days, your access to the queue and searches pauses by itself. It also pauses after one report that you may be under 18, until a person reviews it. You can ask a person to review it at /contact.\nIf a report has text, we hide links, emails, phone numbers, handles and Riot IDs that we can detect. Some details, such as names, can get through. An AI model running on Cloudflare then helps order the review list. A person makes the decisions.',
       ],
       [
         'Who else gets data',
@@ -40,11 +40,11 @@ const en: Pages = {
       ],
       [
         'How long',
-        'Account, pairs and answers: until you delete your account, or after 24 months without signing in.\nSearches: at most 14 days.\nRequests to play, and who you hid: 44 days. The details of the other player go when the request ends, or within a day of it running out.\nThe address for notifications: until you sign out in that browser, or your browser cancels it.\nReports: 12 months.\nContact messages: 6 months.\nCounts of what happens on the site: 3 months.\nIf you were banned, or said you are under 18: a scrambled copy of your Discord ID, so the same account cannot join again. We keep it while the ban stands, or for 12 months after the age answer.\nInvite links stop working after 24 hours and are then cleared out.\nDeleted data can stay in database backups for up to 30 days.\n\nWe may keep something longer if a law, an order or an open legal dispute requires it.',
+        'Account, pairs and answers: until you delete your account, or after 24 months without signing in.\nSearches: at most 14 days.\nRequests to play, and who you hid: 44 days. The details of the other player go when the request ends, or within a day of it running out.\nThe address for notifications: until you sign out in that browser, or your browser cancels it.\nReports: 12 months. A report that you may be under 18 stays longer if no person has reviewed it yet.\nContact messages: 6 months.\nCounts of what happens on the site: 3 months.\nIf you were banned, or said you are under 18: a scrambled copy of your Discord ID, so the same account cannot join again. We keep it while the ban stands, or for 12 months after the age answer.\nInvite links stop working after 24 hours and are then cleared out.\nDeleted data can stay in database backups for up to 30 days.\n\nWe may keep something longer if a law, an order or an open legal dispute requires it.',
       ],
       [
         'Deleting your account',
-        '"Delete my account", in your profile, removes your account, searches, requests, pairs, answers, invites and the reports you sent. Reports others sent about you stay for up to 12 months, without your account details. If we close denovo, we delete the data unless a law makes us keep it.',
+        '"Delete my account", in your profile, removes your account, searches, requests, pairs, answers, invites and the reports you sent. One kind stays: a report that a player may be under 18, if no person has reviewed it yet. We keep it until someone does, and then as long as other reports, without your account details. Reports others sent about you stay for up to 12 months, without your account details. If we close denovo, we delete the data unless a law makes us keep it.',
       ],
       [
         'Your rights',
@@ -68,7 +68,7 @@ const en: Pages = {
         'denovo helps two players meet for Valorant, League of Legends, TFT or Overwatch. It is run by one person in Brazil. By using it you agree to these terms.',
       ],
       [
-        'Adults only',
+        '18+ only',
         'You must be 18 or older. We ask your date of birth once and do not save it. We do not check documents, so we rely on your answer and on reports. We remove accounts of anyone younger. If you think a player is under 18, report them or write to /contact.',
       ],
       [
@@ -81,7 +81,7 @@ const en: Pages = {
       ],
       [
         'Reports and bans',
-        'A report ends the pair. If three different players we matched you with report you within 30 days, the queue and searches pause until a person clears it or the reports are older than 30 days. One report that a player may be under 18 has the same effect. If a person confirms a report, the players you match with see its reason for six months. A person may also ban an account that breaks these terms. Ask for the reason or appeal at /contact. You will get an answer from a person.',
+        'A report ends the pair. If three different players we matched you with report you within 30 days, the queue and searches pause until a person clears it or the reports are older than 30 days. One report that a player may be under 18 also pauses the account until a person reviews it. If a person confirms a report, the players you match with see its reason for six months. A person may also ban an account that breaks these terms. Ask for the reason or appeal at /contact. You will get an answer from a person.',
       ],
       [
         'Cost',

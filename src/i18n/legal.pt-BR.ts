@@ -27,7 +27,7 @@ const pt: Pages = {
       ],
       [
         'O que é automático',
-        'O pareamento é automático. Os filtros dos dois decidem quem pode aparecer. A ordem depende de elo, horários, microfone, idioma, o que cada um pediu, o que duos anteriores disseram e quantos pedidos a pessoa já recebeu. Você pode pedir em /contact que uma pessoa olhe um resultado.\nSe três pessoas diferentes que juntamos com você denunciarem você em 30 dias, seu acesso à fila e às buscas é pausado sozinho. Ele também é pausado com uma única denúncia de que você pode ter menos de 18 anos. Você pode pedir em /contact que uma pessoa revise.\nSe uma denúncia tem texto, escondemos os links, e-mails, telefones, arrobas e Riot IDs que conseguimos detectar. Alguns detalhes, como nomes, podem passar. Depois, um modelo de IA que roda na Cloudflare ajuda a ordenar a fila de análise. Quem decide é uma pessoa.',
+        'O pareamento é automático. Os filtros dos dois decidem quem pode aparecer. A ordem depende de elo, horários, microfone, idioma, o que cada um pediu, o que duos anteriores disseram e quantos pedidos a pessoa já recebeu. Você pode pedir em /contact que uma pessoa olhe um resultado.\nSe três pessoas diferentes que juntamos com você denunciarem você em 30 dias, seu acesso à fila e às buscas é pausado sozinho. Ele também é pausado com uma única denúncia de que você pode ter menos de 18 anos, até uma pessoa revisar. Você pode pedir em /contact que uma pessoa revise.\nSe uma denúncia tem texto, escondemos os links, e-mails, telefones, arrobas e Riot IDs que conseguimos detectar. Alguns detalhes, como nomes, podem passar. Depois, um modelo de IA que roda na Cloudflare ajuda a ordenar a fila de análise. Quem decide é uma pessoa.',
       ],
       [
         'Quem mais recebe dados',
@@ -39,11 +39,11 @@ const pt: Pages = {
       ],
       [
         'Por quanto tempo',
-        'Conta, duos e respostas: até você apagar a conta, ou depois de 24 meses sem entrar.\nBuscas: no máximo 14 dias.\nPedidos para jogar e quem você escondeu: 44 dias. Os dados da outra pessoa saem quando o pedido termina, ou em até um dia depois de ele vencer.\nO endereço para notificações: até você sair da conta naquele navegador, ou o navegador cancelar.\nDenúncias: 12 meses.\nMensagens de contato: 6 meses.\nRegistros de quantas vezes as coisas acontecem no site: 3 meses.\nSe você foi banido, ou disse ter menos de 18 anos: uma cópia embaralhada do seu ID do Discord, para a mesma conta não entrar de novo. Ela fica enquanto o banimento valer, ou por 12 meses depois da resposta sobre idade.\nLinks de convite param de funcionar em 24 horas e depois são removidos.\nDados apagados podem ficar em cópias de segurança do banco por até 30 dias.\n\nPodemos guardar algo por mais tempo se uma lei, uma ordem ou uma disputa na Justiça exigir.',
+        'Conta, duos e respostas: até você apagar a conta, ou depois de 24 meses sem entrar.\nBuscas: no máximo 14 dias.\nPedidos para jogar e quem você escondeu: 44 dias. Os dados da outra pessoa saem quando o pedido termina, ou em até um dia depois de ele vencer.\nO endereço para notificações: até você sair da conta naquele navegador, ou o navegador cancelar.\nDenúncias: 12 meses. Uma denúncia de que você pode ter menos de 18 anos fica por mais tempo se nenhuma pessoa a revisou ainda.\nMensagens de contato: 6 meses.\nRegistros de quantas vezes as coisas acontecem no site: 3 meses.\nSe você foi banido, ou disse ter menos de 18 anos: uma cópia embaralhada do seu ID do Discord, para a mesma conta não entrar de novo. Ela fica enquanto o banimento valer, ou por 12 meses depois da resposta sobre idade.\nLinks de convite param de funcionar em 24 horas e depois são removidos.\nDados apagados podem ficar em cópias de segurança do banco por até 30 dias.\n\nPodemos guardar algo por mais tempo se uma lei, uma ordem ou uma disputa na Justiça exigir.',
       ],
       [
         'Apagar a conta',
-        '"Apagar minha conta", no seu perfil, remove sua conta, buscas, pedidos, duos, respostas, convites e as denúncias que você enviou. Denúncias que outras pessoas fizeram sobre você ficam por até 12 meses, sem os dados da sua conta. Se o denovo fechar, apagamos os dados, salvo o que a lei mandar guardar.',
+        '"Apagar minha conta", no seu perfil, remove sua conta, buscas, pedidos, duos, respostas, convites e as denúncias que você enviou. Um tipo fica: a denúncia de que alguém pode ter menos de 18 anos, se nenhuma pessoa a revisou ainda. Ela fica até alguém revisar, e depois pelo mesmo prazo das outras denúncias, sem os dados da sua conta. Denúncias que outras pessoas fizeram sobre você ficam por até 12 meses, sem os dados da sua conta. Se o denovo fechar, apagamos os dados, salvo o que a lei mandar guardar.',
       ],
       [
         'Seus direitos',
@@ -67,7 +67,7 @@ const pt: Pages = {
         'O denovo ajuda duas pessoas a se encontrarem para jogar Valorant, League of Legends, TFT ou Overwatch. É mantido por uma pessoa no Brasil. Ao usar, você concorda com estes termos.',
       ],
       [
-        'Só para adultos',
+        'Só para 18+',
         'Você precisa ter 18 anos ou mais. Perguntamos sua data de nascimento uma vez e não guardamos. Não conferimos documentos, então contamos com a sua resposta e com as denúncias. Removemos contas de quem for mais novo. Se você acha que alguém tem menos de 18, denuncie ou escreva em /contact.',
       ],
       [
@@ -80,7 +80,7 @@ const pt: Pages = {
       ],
       [
         'Denúncias e banimentos',
-        'Uma denúncia desfaz o duo. Se três pessoas diferentes que juntamos com você denunciarem você em 30 dias, a fila e as buscas são pausadas até uma pessoa liberar ou as denúncias passarem de 30 dias. Uma única denúncia de que alguém pode ter menos de 18 anos tem o mesmo efeito. Se uma pessoa confirma uma denúncia, os jogadores que caem com você veem o motivo por seis meses. Uma pessoa também pode banir uma conta que quebre estes termos. Peça o motivo ou recorra em /contact. Quem responde é uma pessoa.',
+        'Uma denúncia desfaz o duo. Se três pessoas diferentes que juntamos com você denunciarem você em 30 dias, a fila e as buscas são pausadas até uma pessoa liberar ou as denúncias passarem de 30 dias. Uma única denúncia de que alguém pode ter menos de 18 anos também pausa a conta até uma pessoa revisar. Se uma pessoa confirma uma denúncia, os jogadores que caem com você veem o motivo por seis meses. Uma pessoa também pode banir uma conta que quebre estes termos. Peça o motivo ou recorra em /contact. Quem responde é uma pessoa.',
       ],
       ['Custo', 'O denovo é gratuito. Doações são opcionais, ajudam a manter o site e não dão vantagem.'],
       [

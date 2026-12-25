@@ -579,7 +579,7 @@ it("draws every menu and dialog as a flat panel with a bar in the game's colour,
         await check(what, id, '[role=dialog]', id)
         await check(what, '[role=dialog] [role=combobox]', '[role=listbox]', '[role=combobox][data-open]')
       }
-      await open(`/?data=demo&game=${game}`, 'known')
+      await open(`/?data=one&game=${game}`, 'known')
       await check(what, 'main [aria-label^="Delete:"]', '[role=alertdialog]')
       const gaps = await page.see<number[]>(`(() => {
         const panel = document.querySelector('[role=alertdialog]')

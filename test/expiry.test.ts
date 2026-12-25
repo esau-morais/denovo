@@ -24,7 +24,7 @@ async function player(name: string) {
 it('refuses an answer to an invitation that ran out', async () => {
   vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 11, 23, 12) })
   const [ana, bia] = [await player('ana'), await player('bia')]
-  const setup = { game: 'lol', server: 'br', mode: 'casual', rank: null, role: 'fill', langs: ['pt'] }
+  const setup = { game: 'lol', server: 'las', mode: 'casual', rank: null, role: 'fill', langs: ['pt'] }
   const search = {
     ...setup,
     week: [{ days: [0, 1, 2, 3, 4, 5, 6], from: 8, to: 23 }],
@@ -34,7 +34,7 @@ it('refuses an answer to an invitation that ran out', async () => {
   const [person] = (await bia('PUT', '/search', search)).body.people
   await bia('POST', '/asks', { to: person.id, at: person.slots[0] })
   const [ask] = (await ana('GET', '/me')).body.asks
-  const { code } = (await bia('POST', '/invite', { game: 'lol', server: 'br' })).body
+  const { code } = (await bia('POST', '/invite', { game: 'lol', server: 'las' })).body
 
   vi.setSystemTime(person.slots[0] + 24 * HOUR)
   expect((await ana('POST', `/asks/${ask.id}`, { act: 'yes' })).status).toBe(404)

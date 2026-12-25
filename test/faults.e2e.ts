@@ -593,3 +593,47 @@ it('starts a new line with Shift and Enter, and searches with Enter alone', asyn
   expect(await sent('PUT /api/search')).toBe(1)
   expect(await page.see<string>(`document.querySelector('#who').value`)).toBe('calm\nplays smokes')
 })
+
+it('keeps Accept, Skip and the countdown on the screen next to who the player is', async () => {
+  const { identifier } = await page.view.cdp<{ identifier: string }>(
+    'Page.addScriptToEvaluateOnNewDocument',
+    {
+      source: `{
+        const real = window.setTimeout
+        window.setTimeout = (f, ms, ...rest) => real(f, ms >= 2500 ? ms / 10 : ms, ...rest)
+      }`,
+    },
+  )
+  try {
+    for (const lang of LANGS) {
+      await saveLang(lang)
+      await page.resize(375, 812)
+      await page.go('/queue?data=worst', lang)
+      await page.see('scrollTo(0, 400) ?? true')
+      await soon('The offer', `!!document.querySelector('main .btn.line')`)
+      for (const [width, height] of [...SIZES, [375, 812], [812, 375]]) {
+        await page.resize(width, height)
+        await Bun.sleep(100)
+        const [top, title, report, warnings, bar, skip, seconds] = await page.see<number[]>(`(() => {
+          const box = (s) => document.querySelector(s).getBoundingClientRect()
+          const fade = parseFloat(getComputedStyle(document.querySelector('main .sticky'), '::before').height)
+          return [box('h1').top, box('h1').bottom, box('main ul li').bottom, box('main ul').bottom,
+            box('main .sticky').top - fade, box('main .btn.line').bottom, box('main .tabular-nums').bottom].map(Math.round)
+        })()`)
+        const hidden = {
+          title: top < 0 || title > bar,
+          report: height > 500 && report > bar,
+          warnings: height > 600 && warnings > bar,
+          buttons: skip > height,
+          countdown: seconds > height,
+        }
+        const lost = Object.entries(hidden).filter(([, is]) => is)
+        expect([lang, width, height, ...lost.map(([what]) => what)]).toEqual([lang, width, height])
+      }
+    }
+  } finally {
+    await page.view.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier })
+    await saveLang(null)
+    await page.resize(1440, 900)
+  }
+})

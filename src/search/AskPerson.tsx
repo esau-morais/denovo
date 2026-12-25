@@ -8,6 +8,7 @@ import { AboutPlayer } from '../player/AboutPlayer.tsx'
 import { why } from '../player/describe.ts'
 import { PlayerTitle } from '../player/PlayerTitle.tsx'
 import { sentName, usePrefs } from '../player/prefs.ts'
+import { Warnings } from '../player/Warnings.tsx'
 import { Button } from '../ui/Button.tsx'
 import { PickTime } from '../ui/PickTime.tsx'
 
@@ -46,6 +47,7 @@ export function AskPerson({ person: { id, play, slots, other }, back, done, hide
       <p className="mt-4 max-w-[40ch] text-lg leading-relaxed font-medium">
         {t.play[play]} {why(text, prefs, other)}
       </p>
+      <Warnings other={other} />
       <AboutPlayer other={other} />
       <h2 className="mt-6 text-xl font-bold">{t.search.askWhen}</h2>
       <PickTime slots={slots} busy={busy} pick={(at) => answer.mutateAsync(at)} label={t.search.ask} />

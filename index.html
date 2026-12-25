@@ -41,7 +41,7 @@
     <title>denovo</title>
     <script type="module" src="/src/main.tsx"></script>
     <script>
-      /* Chrome drops the old page at the first paint of the new one, even when that paint is empty. So nothing is painted until the app and the account are here, for at most 1.5 s. The opening has its own first picture and does not wait. */
+      /* Chrome drops the old page at the first paint of the new one, even when that paint is empty. So nothing is painted until the app and the account are here, for at most 1.5 s. The home page waits only 0.5 s for the account when this tab knows its view, or when someone is new. The opening has its own first picture and does not wait. */
       try {
         const [at, title] = JSON.parse(sessionStorage.title)
         if (at === location.pathname) document.title = title
@@ -75,8 +75,11 @@
         const make = (tag, props) => Object.assign(document.createElement(tag), props)
         const blocking = root.classList.contains('intro') ? '' : 'render'
         const app = make('script', { type: 'module', blocking, src: [...document.querySelectorAll('script[src]')].at(-1).src, crossOrigin: '' })
+        let sure = false
+        try { sure = /^\/(pt)?$/.test(location.pathname) && (sessionStorage.home ? sessionStorage.home !== '"unsure"' : !localStorage['prefs.2']) } catch {}
         const me = make('script', { type: 'module', blocking, textContent: "import me from '/api/me?from=' with { type: 'json' }; gotMe(me)" })
-        setTimeout(() => { me.remove(); app.remove() }, 1500)
+        setTimeout(() => me.remove(), sure ? 500 : 1500)
+        setTimeout(() => app.remove(), 1500)
         document.head.append(app)
         document.head.append(me)
       }

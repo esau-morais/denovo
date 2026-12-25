@@ -316,6 +316,104 @@ it('draws the whole page at once after a reload: Home in Portuguese', () => relo
 it('draws the whole page at once without a picture of the disc from before', () =>
   reloads('/', 'league', 'en', 'disc', 'delete sessionStorage.disc;'))
 
+type Seen = { list: boolean; at: string; at_ms: number }
+const account = (over: object) => ({
+  handle: 'kai',
+  held: '',
+  adult: true,
+  flags: [],
+  review: null,
+  asks: [],
+  duos: [],
+  searches: [],
+  ...over,
+})
+const until = Date.now() + 9 * 86_400_000
+const LISTED = account({ searches: [{ game: 'lol', until }] })
+const LONGER = account({ searches: ['lol', 'tft', 'valorant'].map((game) => ({ game, until })) })
+/** `null` is signed out, and `'none'` a server that does not answer. */
+type Account = ReturnType<typeof account> | null | 'none'
+const LATE = 2500
+/** Hands the page another account, and later than it waits. */
+const answers = (me: Account, ms: number) => `{
+  let give
+  const me = ${JSON.stringify(me)}
+  Object.defineProperty(window, 'gotMe', {
+    get: () => () => setTimeout(() => give(me === 'none' ? undefined : me), ${ms}),
+    set: (f) => { give = f },
+  })
+  const real = window.fetch
+  window.fetch = (url, init) => String(url).startsWith('/api/me')
+    ? Promise.resolve(Response.json(me, { status: me === 'none' ? 500 : 200 }))
+    : real(url, init)
+  const seen = window.seen = []
+  const look = () => {
+    const [title, start] = ['main h1', '#start'].map((s) => document.querySelector(s))
+    if (title) {
+      const at = [title, start].map((e) => Math.round(e.getBoundingClientRect().y)).join()
+      const list = !!document.querySelector('#plans')
+      if (seen.at(-1)?.at !== at || seen.at(-1).list !== list) seen.push({ list, at, at_ms: performance.now() })
+    }
+    requestAnimationFrame(look)
+  }
+  requestAnimationFrame(look)
+}`
+
+const LATE_ACCOUNTS: {
+  name: string
+  before?: Account
+  now: Account
+  list: boolean
+  says: string
+  press?: true
+}[] = [
+  { name: 'a first visit', now: null, list: false, says: en.login },
+  {
+    name: 'a first visit that has a list after all',
+    now: LISTED,
+    list: false,
+    says: `${en.duos} (1)`,
+    press: true,
+  },
+  { name: 'a list', before: LISTED, now: LISTED, list: true, says: 'League of Legends' },
+  { name: 'a list that is empty now', before: LISTED, now: account({}), list: true, says: en.noPlans },
+  { name: 'a list that got longer', before: LISTED, now: LONGER, list: true, says: en.showAll },
+  { name: 'a list and a sign-in that ended', before: LISTED, now: null, list: true, says: en.login },
+  { name: 'a list and no answer', before: LISTED, now: 'none', list: true, says: en.retry, press: true },
+  { name: 'no list and no answer', before: account({}), now: 'none', list: false, says: en.find },
+  { name: 'signed out', before: null, now: null, list: false, says: en.login },
+]
+it.each(LATE_ACCOUNTS)(
+  'draws the right view first and moves nothing when the account is late: $name',
+  async (c) => {
+    for (const [width, height] of SIZES.filter(([w]) => w === 390 || w === 1440)) {
+      await page.resize(width, height)
+      await page.see(`sessionStorage.clear() ?? localStorage.clear() ?? true`)
+      const load = async (me: Account, ms: number) => {
+        const { identifier } = (await page.view.cdp('Page.addScriptToEvaluateOnNewDocument', {
+          source: answers(me, ms),
+        })) as { identifier: string }
+        await page.go('/', 'en')
+        await page.view.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier })
+      }
+      if (c.before !== undefined) await load(c.before, 0)
+      if (c.before !== undefined) await page.until('The memory of this tab', `!!sessionStorage.home`)
+      await load(c.now, LATE)
+      await page.until(c.says, `document.querySelector('main').innerText.includes(${JSON.stringify(c.says)})`)
+      await page.until('The account', `performance.now() > ${LATE + 500}`)
+      const seen = await page.see<Seen[]>('window.seen')
+      expect(seen).toEqual([{ list: c.list, at: expect.any(String), at_ms: expect.any(Number) }])
+      expect(seen[0].at_ms).toBeLessThan(LATE)
+      if (!c.press) continue
+      await page.see(
+        `[...document.querySelectorAll('main button')].find((b) => b.innerText.includes(${JSON.stringify(c.says)})).click() ?? true`,
+      )
+      await page.until('The focus on the list', `document.activeElement.id === 'plans'`)
+    }
+    await page.see(`sessionStorage.clear() ?? localStorage.clear() ?? true`)
+  },
+)
+
 it('signs in', () => page.signIn('shot'))
 
 it('draws the whole page at once after a reload: Home', () => reloads('/', 'known', 'pt-BR'))

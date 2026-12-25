@@ -8,7 +8,9 @@ import { Piece } from '../disc/Piece.tsx'
 import { standsOut } from '../duo/status.ts'
 import { DISCORD_URL } from '../home/discord.ts'
 import { DiscordInvite } from '../home/DiscordInvite.tsx'
+import { countOf } from '../home/lastVisit.ts'
 import { Question, type Said } from '../home/Question.tsx'
+import { useSignedOut } from '../home/useView.ts'
 import { useText } from '../i18n/index.ts'
 import { usePrefs } from '../player/prefs.ts'
 import { Footer } from './Footer.tsx'
@@ -27,8 +29,9 @@ export function Stage() {
   const centred = show.centred ?? search
   const [said, setSaid] = useState<Said>('')
 
-  useMeEvery(me && me.duos.length + me.asks.length + me.searches.length > 0 ? 60_000 : false)
+  useMeEvery(me && countOf(me) > 0 ? 60_000 : false)
 
+  const signedOut = useSignedOut()
   const push = useConfig()?.push
   const signedIn = Boolean(me)
   const notify = useNotify()
@@ -83,7 +86,7 @@ export function Stage() {
         >
           {me && !me.adult && !profile ? <AgeCheck /> : <Outlet />}
         </section>
-        {home && !me && <Question said={said} say={setSaid} />}
+        {home && signedOut && <Question said={said} say={setSaid} />}
       </main>
       {home && <Footer />}
     </div>

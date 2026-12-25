@@ -1,5 +1,6 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { Me } from '../../shared/protocol.ts'
+import { remember } from '../home/lastVisit.ts'
 import { api } from '../lib/api.ts'
 import { queryClient } from '../lib/query.ts'
 
@@ -22,17 +23,24 @@ const ask = (path: string, tries = 3): Promise<Me> =>
 
 export const meQuery = queryOptions({
   queryKey: ['me'],
-  queryFn: async ({ queryKey }) => {
+  retryOnMount: false,
+  queryFn: async () => {
     const first = await globalThis.firstMe
     globalThis.firstMe = undefined
     const path = `/me${visit}`
     visit = ''
-    if (first !== undefined) return first
-    return ask(path).catch(() => queryClient.getQueryData<Me>(queryKey) ?? null)
+    const me = first !== undefined ? first : await ask(path)
+    remember(me)
+    return me
   },
 })
 
-export const useMe = (): Me | undefined => useQuery(meQuery).data
+/** When no try got an answer, the page works as if signed out. */
+export function useMe(): Me | undefined {
+  const { data, isLoadingError } = useQuery(meQuery)
+  return isLoadingError ? null : data
+}
+export const useNoAnswer = () => useQuery(meQuery).isLoadingError
 
 export function usePlayer(): Player {
   const me = useMe()

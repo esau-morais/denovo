@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query'
 import { createDateInputController, DateInput, DateInputSegment } from '@ui-sdk/react/date-input'
 import { cn } from 'cn'
 import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { remember } from '../home/lastVisit.ts'
 import { useText } from '../i18n/index.ts'
 import { api } from '../lib/api.ts'
 import { queryClient } from '../lib/query.ts'
@@ -31,6 +32,7 @@ export function AgeCheck() {
     mutationFn: (birth: string) => api<{ adult: boolean }>('/age', { birth }),
     onSuccess: async ({ adult }) => {
       if (adult) return refreshMe()
+      remember(null)
       queryClient.setQueryData(meQuery.queryKey, null)
       fail('under')
     },

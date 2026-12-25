@@ -572,3 +572,46 @@ it('starts a new line with Shift and Enter, and searches with Enter alone', asyn
   expect(await sent('PUT /api/search')).toBe(1)
   expect(await page.see<string>(`document.querySelector('#who').value`)).toBe('calm\nplays smokes')
 })
+
+it('keeps Accept, Skip and the countdown on the screen next to who the player is', async () => {
+  const { identifier } = await page.view.cdp<{ identifier: string }>(
+    'Page.addScriptToEvaluateOnNewDocument',
+    {
+      source: `{
+        const real = window.setTimeout
+        window.setTimeout = (f, ms, ...rest) => real(f, ms >= 2500 ? ms / 10 : ms, ...rest)
+      }`,
+    },
+  )
+  try {
+    for (const lang of LANGS) {
+      await saveLang(lang)
+      await page.resize(375, 812)
+      await page.go('/queue?data=worst', lang)
+      await page.see('scrollTo(0, 400) ?? true')
+      await soon('The offer', `!!document.querySelector('main .btn.line')`)
+      for (const [width, height] of [...SIZES, [375, 812]]) {
+        await page.resize(width, height)
+        await Bun.sleep(100)
+        const [top, title, warning, accept, skip, seconds] = await page.see<number[]>(`(() => {
+          const box = (s) => document.querySelector(s).getBoundingClientRect()
+          return [box('h1').top, box('h1').bottom, box('main ul').bottom, box('main .btn').top,
+            box('main .btn.line').bottom, box('main .tabular-nums').bottom].map(Math.round)
+        })()`)
+        const at = `${lang} ${width}x${height}`
+        expect([at, top >= 0, title <= accept, skip <= height, seconds <= height]).toEqual([
+          at,
+          true,
+          true,
+          true,
+          true,
+        ])
+        if (height > 600) expect([at, warning <= accept]).toEqual([at, true])
+      }
+    }
+  } finally {
+    await page.view.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier })
+    await saveLang(null)
+    await page.resize(1440, 900)
+  }
+})

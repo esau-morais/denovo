@@ -8,8 +8,8 @@ export function AboutPlayer({ other }: { other: OfferCard }) {
   const seen = other.said.filter((x) => !RED_FLAGS.includes(x))
   const red = other.said.filter((x) => RED_FLAGS.includes(x))
   const warn = [
-    other.no.length > 0 && t.about.no(other.no.join(', ')),
     ...other.flags.map((r) => t.about.flag(t.reasons[r].toLocaleLowerCase(locale))),
+    other.no.length > 0 && t.about.no(other.no.join(', ')),
     red.length > 0 && t.about.past(names(red)),
     since && 'days' in since && t.about.young(since.days),
   ].filter((x) => x !== false && x !== null)
@@ -21,6 +21,13 @@ export function AboutPlayer({ other }: { other: OfferCard }) {
   ]
   return (
     <>
+      {warn.length > 0 && (
+        <ul className="mt-3 max-w-[460px] space-y-1 rounded-md bg-(--fg) px-4 py-3 text-base leading-snug font-bold text-(--on)">
+          {warn.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+      )}
       {other.yes.length > 0 && (
         <p className="mt-3 max-w-[36ch] text-xl leading-relaxed font-bold">
           {t.about.yes(other.yes.join(', '))}
@@ -28,13 +35,6 @@ export function AboutPlayer({ other }: { other: OfferCard }) {
       )}
       {other.back > 0 && (
         <p className="mt-1 max-w-[40ch] text-lg leading-relaxed font-medium">{t.about.back}</p>
-      )}
-      {warn.length > 0 && (
-        <ul className="mt-3 max-w-[460px] space-y-1 rounded-md bg-(--fg) px-4 py-3 text-base leading-snug font-bold text-(--on)">
-          {warn.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
       )}
       {facts.some(Boolean) && (
         <p className="mt-3 max-w-[44ch] text-base leading-relaxed">{facts.filter(Boolean).join(' ')}</p>

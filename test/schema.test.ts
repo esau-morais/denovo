@@ -89,3 +89,21 @@ test('searches saved by the old page keep exactly the same free hours, and their
   db.prepare("UPDATE searches SET lang = 'fr' WHERE id = 'we-ee'").run()
   expect(read('we-ee').langs).toBe('["fr","pt"]')
 })
+
+test('marks the repeats that were already waiting, and no other report', () => {
+  const db = new DatabaseSync(':memory:')
+  const before = migrations.findIndex((sql) => sql.includes('ADD `repeat`'))
+  for (const sql of migrations.slice(0, before)) db.exec(sql)
+  const save = db.prepare(
+    `INSERT INTO reports (id, duo_id, reporter, target, reason, cleared, upheld_at, created_at)
+      VALUES (?, 'd', ?, ?, 'minor', ?, ?, 9)`,
+  )
+  save.run('dismissed', 'ana', 'bia', 1, null)
+  save.run('again', 'ana', 'bia', 0, null)
+  save.run('other target', 'ana', 'caio', 0, null)
+  save.run('other sender', 'caio', 'bia', 0, null)
+  save.run('confirmed', 'eva', 'bia', 1, 9)
+  save.run('after confirmed', 'eva', 'bia', 0, null)
+  for (const sql of migrations.slice(before)) db.exec(sql)
+  expect(db.prepare('SELECT id FROM reports WHERE repeat = 1').all()).toEqual([{ id: 'again' }])
+})

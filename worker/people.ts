@@ -1,6 +1,5 @@
 import { env } from 'cloudflare:workers'
-import { and, eq, gt, inArray, isNotNull, isNull, lt, not, notExists, or, type SQL, sql } from 'drizzle-orm'
-import { alias } from 'drizzle-orm/sqlite-core'
+import { and, eq, gt, inArray, isNotNull, isNull, lt, ne, not, or, type SQL, sql } from 'drizzle-orm'
 import { db, includes } from './db.ts'
 import {
   ai_uses,
@@ -30,29 +29,47 @@ const PROMISED_DAYS = {
 
 const waitsForReview = sql<number>`SUM(${reports.reason} = 'minor') > 0
   OR COUNT(DISTINCT CASE WHEN ${duos.source} IN ('queue', 'search') THEN ${reports.reporter} END) >= ${REPORTERS_TO_HOLD}`
-const earlier = alias(reports, 'earlier')
-const clearedBefore = db
-  .select({ id: earlier.id })
-  .from(earlier)
-  .where(
-    and(
-      eq(earlier.target, reports.target),
-      eq(earlier.reporter, reports.reporter),
-      eq(earlier.cleared, true),
-      isNull(earlier.upheld_at),
-    ),
-  )
 const openReports = () =>
   and(
     eq(reports.cleared, false),
     or(eq(reports.reason, 'minor'), gt(reports.created_at, Date.now() - 30 * DAY)),
-    notExists(clearedBefore),
+    eq(reports.repeat, false),
   )
 const holdsPlayerUntilReview = and(
   eq(reports.reason, 'minor'),
   eq(reports.cleared, false),
   inArray(reports.target, db.select({ id: users.id }).from(users)),
 )!
+
+type Report = Pick<typeof reports.$inferSelect, 'reporter' | 'target' | 'reason'>
+const fromTo = ({ reporter, target }: Report) =>
+  and(eq(reports.reporter, reporter), eq(reports.target, target))
+
+/** A first report that someone may be under 18 is new, whatever else this sender reported before. */
+export const dismissedBefore = (report: Report) =>
+  sql<boolean>`EXISTS ${db
+    .select({ id: reports.id })
+    .from(reports)
+    .where(
+      and(
+        fromTo(report),
+        report.reason === 'minor' ? eq(reports.reason, 'minor') : undefined,
+        or(eq(reports.repeat, true), and(eq(reports.cleared, true), isNull(reports.upheld_at))),
+      ),
+    )}`
+
+/** Stays true after the dismissed report itself is deleted, with its sender's account or for its age. */
+export const markRepeats = (dismissed: Report) =>
+  db
+    .update(reports)
+    .set({ repeat: true })
+    .where(
+      and(
+        fromTo(dismissed),
+        eq(reports.cleared, false),
+        dismissed.reason === 'minor' ? undefined : ne(reports.reason, 'minor'),
+      ),
+    )
 
 export const heldPlayers = () =>
   db

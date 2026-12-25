@@ -6,7 +6,7 @@ import { isHttpServerResponse, jsonUnsafe as json, raw, redirect } from 'effect/
 import * as Layer from 'effect/Layer'
 import * as Schema from 'effect/Schema'
 import { isRoom } from '../shared/games.ts'
-import { CONTACT_KINDS, type Me } from '../shared/protocol.ts'
+import { CONTACT_KINDS, type Me, URGENT_CONTACT } from '../shared/protocol.ts'
 import { adminRoutes, isOwner, openCount } from './admin.ts'
 import { authRoutes, sessionId, visitor } from './auth.ts'
 import { count, sourceIn, sourceOf } from './count.ts'
@@ -15,7 +15,7 @@ import { duoRoutes, duoViews, remind } from './duos.ts'
 import { flags } from './facts.ts'
 import { bodyOf, inBackground, ok, Refused, urlOf } from './http.ts'
 import { cleanup, standing } from './people.ts'
-import { publicKey, pushRoutes } from './push.ts'
+import { alertOwner, alertOwnerOfMore, publicKey, pushRoutes } from './push.ts'
 import { queueRoutes } from './queue.ts'
 import { messages } from './schema.ts'
 import { plans, retryReads, searchRoutes } from './search.ts'
@@ -146,6 +146,7 @@ const routes = addAll([
           created_at: Date.now(),
         }),
       )
+      if (kind === URGENT_CONTACT) yield* inBackground(alertOwner)
       return ok
     }),
   ),
@@ -175,12 +176,9 @@ const { handler } = toWebHandler(
 
 export default {
   fetch: (request: Request) => handler(request),
-  scheduled: (event, _env, ctx) =>
-    ctx.waitUntil(
-      event.cron.startsWith('*/30')
-        ? Effect.runPromise(
-            Effect.all([remind(event.scheduledTime), retryReads], { concurrency: 'unbounded' }),
-          )
-        : cleanup(),
-    ),
+  scheduled: (event, _env, ctx) => {
+    if (!event.cron.startsWith('*/30')) return ctx.waitUntil(cleanup())
+    for (const job of [remind(event.scheduledTime), retryReads, alertOwnerOfMore])
+      ctx.waitUntil(Effect.runPromise(job))
+  },
 } satisfies ExportedHandler<Env>

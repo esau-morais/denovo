@@ -67,7 +67,7 @@ Files are grouped by what they are for, not by what kind of file they are. [SCRE
 | `near.ts` | Finds the best people for a search and reads as few rows as it can, because D1 bills each row. |
 | `queue.ts` | The live queue, one Durable Object per game and server. |
 | `admin.ts` | The review page of the owner. |
-| `push.ts` | Browser notifications. |
+| `push.ts` | Browser notifications, also the one that tells the owner about an urgent report. |
 | `count.ts` | Counts what happens on the site, without saying who. The privacy page lists it. |
 | `people.ts` | Pauses, bans, deleting a player and the daily cleanup. |
 | `facts.ts` | What a match sees about a player. Its numbers are promised on the privacy page. |
@@ -91,6 +91,7 @@ Files are grouped by what they are for, not by what kind of file they are. [SCRE
 | `numbers.test.ts` | The questions of `bun run numbers`, on made-up rows. |
 | `rules.test.ts`, `words.test.ts`, `i18n.test.ts`, `conventions.test.ts` | The rules in `shared/`, what is read from a sentence, the texts in both languages, and names in the code. |
 | `abuse.test.ts` | Limits on requests and reports, and what the page may load. |
+| `alert.test.ts` | When the owner is told about an urgent report, and what the notification says. |
 | `outside.test.ts` | How answers from Discord and from a model are read, and how a notification is signed. |
 | `schema.test.ts` | The tables in the code against the migrations. |
 | `release.e2e.ts` | The page opens by itself when some of its files arrive late, as they can right after a deploy. It needs a build. |

@@ -18,10 +18,11 @@ export const redact = (s: string) =>
     .slice(0, 280)
 
 const ALWAYS_URGENT: ReportReason[] = ['minor', 'sexual', 'hate']
+export const isAlwaysUrgent = (reason: ReportReason) => ALWAYS_URGENT.includes(reason)
 const Sorted = Schema.Struct({ category: Schema.String, urgent: Schema.optional(Schema.Unknown) })
 
 export function sortForReview(reason: ReportReason, note: string) {
-  const alwaysUrgent = ALWAYS_URGENT.includes(reason)
+  const alwaysUrgent = isAlwaysUrgent(reason)
   const unsorted = { category: reason as string, urgent: alwaysUrgent }
   if (!env.AI_MODEL || !note) return Effect.succeed(unsorted)
   return askModelOnce(env.AI_MODEL, {

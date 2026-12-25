@@ -39,8 +39,9 @@ export function whereToAllow(): 'iphone' | 'safari' | 'address' {
 const bytes = (s: string) =>
   Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0))
 
+/** Says whether this browser now gets notifications. */
 export async function subscribe(key: string | null | undefined) {
-  if (!key || notifyState() !== 'on') return
+  if (!key || notifyState() !== 'on') return false
   try {
     const reg = await navigator.serviceWorker.register(`/sw.js?lang=${currentText().lang}`)
     await navigator.serviceWorker.ready
@@ -48,7 +49,10 @@ export async function subscribe(key: string | null | undefined) {
       (await reg.pushManager.getSubscription()) ??
       (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(key) }))
     await api('/push', { endpoint: sub.endpoint })
-  } catch {}
+    return true
+  } catch {
+    return false
+  }
 }
 
 export async function unsubscribe() {

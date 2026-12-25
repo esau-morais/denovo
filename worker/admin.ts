@@ -6,11 +6,12 @@ import { addAll, middleware, params, route } from 'effect/http/HttpRouter'
 import { jsonUnsafe as json } from 'effect/http/HttpServerResponse'
 import * as Layer from 'effect/Layer'
 import * as Schema from 'effect/Schema'
-import type { AdminView } from '../shared/protocol.ts'
+import { type AdminView, URGENT_CONTACT } from '../shared/protocol.ts'
 import { player } from './auth.ts'
 import { db, includes } from './db.ts'
 import { bodyOf, ok, Refused } from './http.ts'
-import { block, leaveSearch, scrambledLoginOf } from './people.ts'
+import { block, leaveSearch, markRepeats, scrambledLoginOf } from './people.ts'
+import { ownerSaw } from './push.ts'
 import { answers, blocked, duos, messages, reports, users } from './schema.ts'
 
 const WEEK = 7 * 86_400_000
@@ -103,7 +104,7 @@ async function view(): Promise<AdminView> {
       .from(messages)
       .leftJoin(users, eq(users.id, messages.user_id))
       .where(eq(messages.done, false))
-      .orderBy(messages.created_at)
+      .orderBy(desc(eq(messages.kind, URGENT_CONTACT)), messages.created_at)
       .limit(100),
     db
       .select({ id: users.id, handle: users.handle, at: sql<number>`${users.banned_at}` })
@@ -136,7 +137,12 @@ export const adminRoutes = addAll([
   route(
     'GET',
     '/api/admin',
-    Effect.promise(async () => json(await view())),
+    Effect.gen(function* () {
+      const { id } = yield* player
+      const seen = yield* Effect.promise(view)
+      yield* Effect.promise(async () => ownerSaw(id))
+      return json(seen)
+    }),
   ),
 
   route(
@@ -147,14 +153,21 @@ export const adminRoutes = addAll([
       const { act } = yield* bodyOf(Schema.Struct({ act: Schema.String }), 'act')
       const report = eq(reports.id, id)
       const found = yield* Effect.promise(() =>
-        db.select({ target: reports.target }).from(reports).where(report).get(),
+        db
+          .select({ reporter: reports.reporter, target: reports.target, reason: reports.reason })
+          .from(reports)
+          .where(report)
+          .get(),
       )
       if (!found) return yield* new Refused('missing', 404)
       const { target } = found
       const update = (set: Partial<typeof reports.$inferInsert> | { hold: SQL }) =>
         Effect.promise(async () => db.update(reports).set(set).where(report))
       if (act === 'warn') yield* update({ cleared: true, upheld_at: Date.now() })
-      else if (act === 'clear') yield* update({ cleared: true })
+      else if (act === 'clear')
+        yield* Effect.promise(() =>
+          db.batch([db.update(reports).set({ cleared: true }).where(report), markRepeats(found)]),
+        )
       else if (act === 'hold') yield* update({ hold: sql`1 - ${reports.hold}` })
       else if (act === 'ban')
         yield* Effect.promise(async () => {

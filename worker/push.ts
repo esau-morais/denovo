@@ -1,16 +1,20 @@
 import { env } from 'cloudflare:workers'
-import { and, desc, eq, notInArray } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, notInArray, type SQL, sql } from 'drizzle-orm'
 import * as Effect from 'effect/Effect'
 import { addAll, route } from 'effect/http/HttpRouter'
 import { jsonUnsafe as json } from 'effect/http/HttpServerResponse'
 import * as Schema from 'effect/Schema'
 import type { Game } from '../shared/games.ts'
+import { URGENT_CONTACT } from '../shared/protocol.ts'
 import { player } from './auth.ts'
 import { db, inList } from './db.ts'
 import { bodyOf, fetchOutside, ok, Refused } from './http.ts'
-import { push } from './schema.ts'
+import { messages, push, reports, users } from './schema.ts'
 
-export type Note = { k: 'ask' | 'time' | 'yes' | 'fit' | 'soon'; game: Game; at?: number }
+type PlayerNote = { k: 'ask' | 'time' | 'yes' | 'fit' | 'soon'; game: Game; at?: number }
+/** `more` says that something came after `at`, or that the alert did not arrive. */
+type OwnerNote = { k: 'review'; at: number; more?: boolean }
+export type Note = PlayerNote | OwnerNote
 
 const HOSTS =
   /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/
@@ -48,24 +52,105 @@ export async function vapid(endpoint: string) {
   return `vapid t=${body}.${b64(new Uint8Array(sig))}, k=${publicKey()}`
 }
 
-export const tell = Effect.fnUntraced(function* (users: string[], note: Note) {
-  if (!env.VAPID_KEY || !users.length) return
+const wakeWithoutDetails = Effect.fnUntraced(function* (
+  endpoint: string,
+  urgency: 'low' | 'high',
+  hoursToTry: number,
+) {
+  const headers = {
+    authorization: yield* Effect.promise(() => vapid(endpoint)),
+    ttl: String(hoursToTry * 3600),
+    urgency,
+  }
+  const { status } = yield* fetchOutside(endpoint, { method: 'POST', headers })
+  if (status === 404 || status === 410)
+    yield* Effect.promise(async () => db.delete(push).where(eq(push.endpoint, endpoint)))
+  return status < 300
+})
+
+const isOwnerNote = sql`json_extract(${push.note}, '$.k') IS 'review'`
+const ownerToldAt = sql<number>`json_extract(${push.note}, '$.at')`
+
+/** A browser asks for its note only when it wakes, so an alert for the owner stays until they open /review. */
+export const tell = Effect.fnUntraced(function* (to: string[], note: PlayerNote) {
+  if (!env.VAPID_KEY || !to.length) return
   const browsers = yield* Effect.promise(() =>
-    db.update(push).set({ note }).where(inList(push.user_id, users)).returning({ endpoint: push.endpoint }),
+    db
+      .update(push)
+      .set({ note: sql`CASE WHEN ${isOwnerNote} THEN ${push.note} ELSE ${JSON.stringify(note)} END` })
+      .where(inList(push.user_id, to))
+      .returning({ endpoint: push.endpoint }),
   )
-  const wakeWithoutDetails = Effect.fnUntraced(function* (endpoint: string) {
-    const headers = {
-      authorization: yield* Effect.promise(() => vapid(endpoint)),
-      ttl: '43200',
-      urgency: note.k === 'fit' ? 'low' : 'high',
-    }
-    const { status } = yield* fetchOutside(endpoint, { method: 'POST', headers })
-    if (status === 404 || status === 410)
-      yield* Effect.promise(async () => db.delete(push).where(eq(push.endpoint, endpoint)))
-  })
-  yield* Effect.forEach(browsers, ({ endpoint }) => Effect.ignore(wakeWithoutDetails(endpoint)), {
-    concurrency: 6,
-  })
+  const urgency = note.k === 'fit' ? 'low' : 'high'
+  yield* Effect.forEach(
+    browsers,
+    ({ endpoint }) => Effect.ignore(wakeWithoutDetails(endpoint, urgency, 12)),
+    { concurrency: 6 },
+  )
+})
+
+const QUIET_MS = 10 * 60_000
+
+async function urgentCount() {
+  const [open, unread] = await Promise.all([
+    db.$count(reports, and(eq(reports.cleared, false), eq(reports.urgent, 1))),
+    db.$count(messages, and(eq(messages.done, false), eq(messages.kind, URGENT_CONTACT))),
+  ])
+  return open + unread
+}
+
+const isOwnersBrowser = () =>
+  inArray(
+    push.user_id,
+    db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.provider, 'discord'), eq(users.provider_id, env.OWNER_DISCORD_ID))),
+  )
+const wasToldLately = () => and(isOwnerNote, gte(ownerToldAt, Date.now() - QUIET_MS))!
+const holdForLater = (which: SQL | undefined) =>
+  db
+    .update(push)
+    .set({ note: sql`json_set(${push.note}, '$.more', json('true'))` })
+    .where(and(isOwnerNote, which))
+const claim = (which: SQL | undefined) =>
+  db
+    .update(push)
+    .set({ note: { k: 'review', at: Date.now() } })
+    .where(and(isOwnersBrowser(), sql`NOT coalesce(${wasToldLately()}, 0)`, which))
+    .returning({ endpoint: push.endpoint })
+
+/** What comes after the owner opened /review is told at once. */
+export const ownerSaw = (uid: string) =>
+  db
+    .update(push)
+    .set({ note: null })
+    .where(and(eq(push.user_id, uid), isOwnerNote))
+
+const alertBrowsers = (browsers: { endpoint: string }[]) =>
+  Effect.forEach(
+    browsers,
+    Effect.fnUntraced(function* ({ endpoint }) {
+      const arrived = yield* Effect.catch(wakeWithoutDetails(endpoint, 'high', 7 * 24), () =>
+        Effect.succeed(false),
+      )
+      if (!arrived) yield* Effect.promise(async () => holdForLater(eq(push.endpoint, endpoint)))
+    }),
+    { concurrency: 6 },
+  )
+
+export const alertOwner = Effect.gen(function* () {
+  if (!env.VAPID_KEY || !env.OWNER_DISCORD_ID) return
+  const [, browsers] = yield* Effect.promise(() =>
+    db.batch([holdForLater(and(isOwnersBrowser(), wasToldLately())), claim(undefined)]),
+  )
+  yield* alertBrowsers(browsers)
+})
+
+/** Tells what came in the quiet minutes after an alert, and tries a failed alert again. */
+export const alertOwnerOfMore = Effect.gen(function* () {
+  if (!env.VAPID_KEY || !env.OWNER_DISCORD_ID || !(yield* Effect.promise(urgentCount))) return
+  yield* alertBrowsers(yield* Effect.promise(async () => claim(sql`json_extract(${push.note}, '$.more')`)))
 })
 
 const Browser = Schema.Struct({ endpoint: Schema.optional(Schema.String) })
@@ -89,7 +174,13 @@ export const pushRoutes = addAll([
           db
             .insert(push)
             .values({ endpoint, user_id: uid, created_at: Date.now() })
-            .onConflictDoUpdate({ target: push.endpoint, set: { user_id: uid, note: null } }),
+            .onConflictDoUpdate({
+              target: push.endpoint,
+              set: {
+                user_id: uid,
+                note: sql`CASE WHEN ${push.user_id} = ${uid} AND ${isOwnerNote} THEN ${push.note} END`,
+              },
+            }),
           db.delete(push).where(and(eq(push.user_id, uid), notInArray(push.endpoint, latest))),
         ]),
       )
@@ -123,7 +214,9 @@ export const pushRoutes = addAll([
           .where(and(eq(push.endpoint, endpoint), eq(push.user_id, uid)))
           .get(),
       )
-      return json(waiting?.note ?? null)
+      if (waiting?.note?.k !== 'review') return json(waiting?.note ?? null)
+      const n = yield* Effect.promise(urgentCount)
+      return json(n ? { k: 'review', n } : null)
     }),
   ),
 ])

@@ -181,6 +181,23 @@ it.each([[DISMISSED_FIRST], [SENT_TWICE_FIRST], [LEFT_FIRST], [OLD]])(
   },
 )
 
+it('pauses a player for a first under-18 report after another report was dismissed', async () => {
+  const boss = await owner('boss-first')
+  const [ana, bia] = [await player('first-ana'), await player('first-bia')]
+  const id = await duoOf(ana, bia)
+  const held = async () => (await ana.call('GET', '/me')).body.held
+  await bia.call('POST', `/duos/${id}/report`, { reason: 'minor' })
+  await bia.call('POST', `/duos/${id}/report`, { reason: 'noshow' })
+  const { reports } = (await boss.call('GET', '/admin')).body
+  const other = reports.find((r: any) => r.handle === 'first-ana' && r.reason === 'noshow')
+  await boss.call('POST', `/admin/report/${other.id}`, { act: 'clear' })
+  expect(await held()).toBe('held')
+  await env.DB.prepare(`DELETE FROM reports WHERE duo_id = ? AND reason = 'minor'`).bind(id).run()
+  expect(await held()).toBe('')
+  await bia.call('POST', `/duos/${id}/report`, { reason: 'minor' })
+  expect(await held()).toBe('held')
+})
+
 it('keeps a player who may be under 18 paused until a person reviews it', async () => {
   const [ana, bia] = [await player('young-ana'), await player('young-bia')]
   const id = await duoOf(ana, bia)

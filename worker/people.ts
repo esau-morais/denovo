@@ -1,5 +1,5 @@
 import { env } from 'cloudflare:workers'
-import { and, eq, gt, inArray, isNotNull, isNull, lt, not, or, type SQL, sql } from 'drizzle-orm'
+import { and, eq, gt, inArray, isNotNull, isNull, lt, ne, not, or, type SQL, sql } from 'drizzle-orm'
 import { db, includes } from './db.ts'
 import {
   ai_uses,
@@ -41,26 +41,35 @@ const holdsPlayerUntilReview = and(
   inArray(reports.target, db.select({ id: users.id }).from(users)),
 )!
 
-type Pair = Pick<typeof reports.$inferSelect, 'reporter' | 'target'>
-const fromTo = ({ reporter, target }: Pair) => and(eq(reports.reporter, reporter), eq(reports.target, target))
+type Report = Pick<typeof reports.$inferSelect, 'reporter' | 'target' | 'reason'>
+const fromTo = ({ reporter, target }: Report) =>
+  and(eq(reports.reporter, reporter), eq(reports.target, target))
 
-export const dismissedBefore = (pair: Pair) =>
+/** A first report that someone may be under 18 is new, whatever else this sender reported before. */
+export const dismissedBefore = (report: Report) =>
   sql<boolean>`EXISTS ${db
     .select({ id: reports.id })
     .from(reports)
     .where(
       and(
-        fromTo(pair),
+        fromTo(report),
+        report.reason === 'minor' ? eq(reports.reason, 'minor') : undefined,
         or(eq(reports.repeat, true), and(eq(reports.cleared, true), isNull(reports.upheld_at))),
       ),
     )}`
 
 /** Stays true after the dismissed report itself is deleted, with its sender's account or for its age. */
-export const markRepeats = (pair: Pair) =>
+export const markRepeats = (dismissed: Report) =>
   db
     .update(reports)
     .set({ repeat: true })
-    .where(and(fromTo(pair), eq(reports.cleared, false)))
+    .where(
+      and(
+        fromTo(dismissed),
+        eq(reports.cleared, false),
+        dismissed.reason === 'minor' ? undefined : ne(reports.reason, 'minor'),
+      ),
+    )
 
 export const heldPlayers = () =>
   db

@@ -504,7 +504,7 @@ export const duoRoutes = addAll([
             note: text,
             urgent: Number(isAlwaysUrgent(reason)),
             created_at: now,
-            repeat: dismissedBefore({ reporter: uid, target }),
+            repeat: dismissedBefore({ reporter: uid, target, reason }),
           }),
           ...(duo.status === 'kept'
             ? [

@@ -43,13 +43,14 @@ const contact = (kind: string) =>
   )
 const settled = () => new Promise((done) => setTimeout(done, 30))
 const noteOf = async (who = boss) => (await who('POST', '/push/note', { endpoint: PHONE })).body
-const opensPage = () => boss('POST', '/push', { endpoint: PHONE })
+const opensHome = () => boss('POST', '/push', { endpoint: PHONE })
+const opensReview = () => boss('GET', '/admin')
 const later = (minutes: number) => vi.setSystemTime(Date.now() + minutes * MINUTE)
 async function halfHourly() {
-  let work: Promise<unknown> = Promise.resolve()
+  const work: Promise<unknown>[] = []
   const event = { cron: '*/30 * * * *', scheduledTime: Date.now() } as ScheduledController
-  worker.scheduled(event, env, { waitUntil: (w) => void (work = w) } as ExecutionContext)
-  await work
+  worker.scheduled(event, env, { waitUntil: (w) => void work.push(w) } as ExecutionContext)
+  await Promise.all(work)
 }
 
 beforeAll(async () => {
@@ -81,7 +82,8 @@ beforeEach(async () => {
     pushes.push({ to, init })
     return service()
   })
-  await opensPage()
+  await env.DB.prepare('DELETE FROM push').run()
+  await opensHome()
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -106,7 +108,7 @@ it('tells the owner before a slow model answers, and only once', async () => {
   await settled()
   expect(pushes).toHaveLength(1)
   expect((await boss('GET', '/admin')).body.reports[0].urgent).toBe(1)
-  await opensPage()
+  await opensReview()
   answer({ response: '{"category":"other","urgent":false}' })
   await settled()
   expect(pushes).toHaveLength(1)
@@ -169,11 +171,11 @@ it('later tells a report that the model found urgent in the quiet minutes', asyn
   expect(await noteOf()).toEqual({ k: 'review', n: 2 })
 })
 
-it('tells at once what comes after the owner opened the page', async () => {
+it('tells at once what comes after the owner opened /review', async () => {
   await report('hate')
   await settled()
   later(1)
-  await opensPage()
+  await opensReview()
   await report('hate')
   await settled()
   expect(pushes).toHaveLength(2)
@@ -184,12 +186,13 @@ it('stores the report at once when the push service hangs, and tries again when 
   expect(await report('minor')).toBe(200)
   expect((await boss('GET', '/admin')).body.reports).toHaveLength(1)
 
-  await opensPage()
+  await opensReview()
   service = async () => new Response(null, { status: 429 })
   expect(await report('minor')).toBe(200)
   await settled()
   pushes.length = 0
   service = async () => new Response(null, { status: 201 })
+  await opensHome()
   later(30)
   await halfHourly()
   expect(pushes).toHaveLength(1)
@@ -221,7 +224,7 @@ it('keeps the alert when another notification comes before the phone wakes', asy
   await settled()
   expect(pushes).toHaveLength(2)
   expect(await noteOf()).toEqual({ k: 'review', n: 1 })
-  await opensPage()
+  await opensReview()
   expect(await noteOf()).toBeNull()
 })
 
@@ -233,7 +236,7 @@ it('tells nobody else, and nobody at all without an owner', async () => {
   expect(pushes.map((p) => p.to)).toEqual([PHONE])
   expect(await noteOf(kai)).toBeNull()
   Object.assign(env, { OWNER_DISCORD_ID: undefined })
-  await opensPage()
+  await opensReview()
   expect(await report('minor')).toBe(200)
   await settled()
   Object.assign(env, { OWNER_DISCORD_ID: 'alert-boss' })

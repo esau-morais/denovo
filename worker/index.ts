@@ -176,14 +176,9 @@ const { handler } = toWebHandler(
 
 export default {
   fetch: (request: Request) => handler(request),
-  scheduled: (event, _env, ctx) =>
-    ctx.waitUntil(
-      event.cron.startsWith('*/30')
-        ? Effect.runPromise(
-            Effect.all([remind(event.scheduledTime), retryReads, alertOwnerOfMore], {
-              concurrency: 'unbounded',
-            }),
-          )
-        : cleanup(),
-    ),
+  scheduled: (event, _env, ctx) => {
+    if (!event.cron.startsWith('*/30')) return ctx.waitUntil(cleanup())
+    for (const job of [remind(event.scheduledTime), retryReads, alertOwnerOfMore])
+      ctx.waitUntil(Effect.runPromise(job))
+  },
 } satisfies ExportedHandler<Env>

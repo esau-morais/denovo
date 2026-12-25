@@ -71,7 +71,7 @@ const wakeWithoutDetails = Effect.fnUntraced(function* (
 const isOwnerNote = sql`json_extract(${push.note}, '$.k') IS 'review'`
 const ownerToldAt = sql<number>`json_extract(${push.note}, '$.at')`
 
-/** A browser asks for its note only when it wakes, so an alert for the owner stays until they open the page. */
+/** A browser asks for its note only when it wakes, so an alert for the owner stays until they open /review. */
 export const tell = Effect.fnUntraced(function* (to: string[], note: PlayerNote) {
   if (!env.VAPID_KEY || !to.length) return
   const browsers = yield* Effect.promise(() =>
@@ -120,6 +120,13 @@ const claim = (which: SQL | undefined) =>
     .where(and(isOwnersBrowser(), sql`NOT coalesce(${wasToldLately()}, 0)`, which))
     .returning({ endpoint: push.endpoint })
 
+/** What comes after the owner opened /review is told at once. */
+export const ownerSaw = (uid: string) =>
+  db
+    .update(push)
+    .set({ note: null })
+    .where(and(eq(push.user_id, uid), isOwnerNote))
+
 const alertBrowsers = (browsers: { endpoint: string }[]) =>
   Effect.forEach(
     browsers,
@@ -132,7 +139,6 @@ const alertBrowsers = (browsers: { endpoint: string }[]) =>
     { concurrency: 6 },
   )
 
-/** Opening the page empties the note, so what comes after that is told at once. */
 export const alertOwner = Effect.gen(function* () {
   if (!env.VAPID_KEY || !env.OWNER_DISCORD_ID) return
   const [, browsers] = yield* Effect.promise(() =>
@@ -168,7 +174,13 @@ export const pushRoutes = addAll([
           db
             .insert(push)
             .values({ endpoint, user_id: uid, created_at: Date.now() })
-            .onConflictDoUpdate({ target: push.endpoint, set: { user_id: uid, note: null } }),
+            .onConflictDoUpdate({
+              target: push.endpoint,
+              set: {
+                user_id: uid,
+                note: sql`CASE WHEN ${push.user_id} = ${uid} AND ${isOwnerNote} THEN ${push.note} END`,
+              },
+            }),
           db.delete(push).where(and(eq(push.user_id, uid), notInArray(push.endpoint, latest))),
         ]),
       )

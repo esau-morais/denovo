@@ -11,6 +11,7 @@ import { player } from './auth.ts'
 import { db, includes } from './db.ts'
 import { bodyOf, ok, Refused } from './http.ts'
 import { block, leaveSearch, markRepeats, scrambledLoginOf } from './people.ts'
+import { ownerSaw } from './push.ts'
 import { answers, blocked, duos, messages, reports, users } from './schema.ts'
 
 const WEEK = 7 * 86_400_000
@@ -136,7 +137,12 @@ export const adminRoutes = addAll([
   route(
     'GET',
     '/api/admin',
-    Effect.promise(async () => json(await view())),
+    Effect.gen(function* () {
+      const { id } = yield* player
+      const seen = yield* Effect.promise(view)
+      yield* Effect.promise(async () => ownerSaw(id))
+      return json(seen)
+    }),
   ),
 
   route(
@@ -147,7 +153,11 @@ export const adminRoutes = addAll([
       const { act } = yield* bodyOf(Schema.Struct({ act: Schema.String }), 'act')
       const report = eq(reports.id, id)
       const found = yield* Effect.promise(() =>
-        db.select({ reporter: reports.reporter, target: reports.target }).from(reports).where(report).get(),
+        db
+          .select({ reporter: reports.reporter, target: reports.target, reason: reports.reason })
+          .from(reports)
+          .where(report)
+          .get(),
       )
       if (!found) return yield* new Refused('missing', 404)
       const { target } = found

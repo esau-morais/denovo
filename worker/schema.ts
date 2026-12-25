@@ -89,7 +89,7 @@ export const reports = sqliteTable(
     created_at: integer().notNull(),
     hold: integer().notNull().default(0),
     upheld_at: integer(),
-    /** A person already dismissed a report by this sender about this player. */
+    /** A person already dismissed this from the same sender about the same player. */
     repeat: integer({ mode: 'boolean' }).notNull().default(false),
   },
   (t) => [index('reports_target').on(t.target)],

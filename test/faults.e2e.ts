@@ -504,18 +504,18 @@ it('reads the language of a public page from its address, and keeps the one you 
 })
 
 it('leads any wrong address home and says that the page does not exist', async () => {
-  for (const [lang, home, text] of [
-    ['en', '/', en.noPage],
-    ['pt-BR', '/pt', pt.noPage],
+  for (const [lang, home, t] of [
+    ['en', '/', en],
+    ['pt-BR', '/pt', pt],
   ] as const) {
     await saveLang(lang)
     await page.go('/zzz', lang)
     await inLanguage(home, lang)
     await soon(
       'The notice',
-      `document.querySelector('main [role=alert]')?.innerText === ${JSON.stringify(text)}`,
+      `document.querySelector('main [role=alert]')?.innerText === ${JSON.stringify(t.noPage)}`,
     )
-    expect(await heading()).toBe(lang === 'en' ? en.h1 : pt.h1)
+    expect(await heading()).toBe(t.h1)
   }
 })
 
